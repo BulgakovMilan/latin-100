@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Латынь 1–100 · Изучение и устный зачёт</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --ink: #1E2430;
+      --muted: #5F6878;
+      --border: #E6E0D6;
+      --accent: #8B2635;
+      --accent-hover: #711D2A;
+      --accent-soft: #FDF2F3;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-latin {
+      font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+    }
+    .stressed-vowel {
+      color: #9F1239;
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: rgba(159, 18, 57, 0.35);
+      text-underline-offset: 2px;
+    }
+    .fade-in {
+      animation: fadeIn 0.16s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Explicit non-conflicting active states */
+    .nav-tab {
+      background-color: #FFFFFF;
+      color: #1E2430;
+      border: 1px solid #E6E0D6;
+    }
+    .nav-tab:hover {
+      background-color: #F3EFE8;
+    }
+    .nav-tab.is-active {
+      background-color: #8B2635;
+      color: #FFFFFF;
+      border-color: #8B2635;
+      box-shadow: 0 1px 2px rgba(139, 38, 53, 0.25);
+    }
+    .seg-btn {
+      background-color: #FFFFFF;
+      color: #1E2430;
+      border: 1px solid #E6E0D6;
+    }
+    .seg-btn:hover {
+      background-color: #F3EFE8;
+    }
+    .seg-btn.is-active {
+      background-color: #1E2430;
+      color: #FFFFFF;
+      border-color: #1E2430;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-[#E6E0D6]">
+    <div class="max-w-4xl mx-auto px-3 sm:px-5 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[#8B2635] text-white flex items-center justify-center font-latin font-semibold text-lg shadow-sm shrink-0">
+            L
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight text-[#1E2430] truncate">
+              Латынь 1–100
+            </h1>
+            <p class="text-[11px] sm:text-xs text-[#5F6878] truncate">Учи афоризмы и сдавай устный зачёт</p>
+          </div>
+        </div>
+
+        <!-- Compact stats -->
+        <div class="flex items-center gap-1.5 text-xs shrink-0">
+          <div class="px-2.5 py-1.5 rounded-lg bg-white border border-[#E6E0D6] flex items-center gap-1.5" title="Выучено">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <strong id="stat-mastered" class="text-[#1E2430]">0</strong><span class="text-[#5F6878]">/100</span>
+          </div>
+          <div class="px-2 py-1.5 rounded-lg bg-white border border-[#E6E0D6] flex items-center gap-1" title="Серия верных ответов">
+            <span>🔥</span>
+            <strong id="stat-streak" class="text-[#1E2430]">0</strong>
+          </div>
+          <button id="btn-open-settings" type="button" title="Настройки голоса и сброс"
+            class="p-1.5 rounded-lg bg-white border border-[#E6E0D6] hover:bg-[#F3EFE8] text-[#1E2430] transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="mt-2 h-1.5 w-full bg-[#E6E0D6] rounded-full overflow-hidden flex">
+        <div id="bar-mastered" class="h-full bg-emerald-600 transition-all duration-300" style="width:0%"></div>
+        <div id="bar-review" class="h-full bg-amber-400 transition-all duration-300" style="width:0%"></div>
+      </div>
+
+      <!-- 4-Column Responsive Navigation (100% visible on mobile, zero horizontal cut-off) -->
+      <nav class="mt-2.5 grid grid-cols-4 gap-1.5" aria-label="Разделы">
+        <button type="button" data-tab="learn" class="nav-tab is-active py-2 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+          <span>📖</span><span>Учить</span>
+        </button>
+        <button type="button" data-tab="exam" class="nav-tab py-2 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+          <span>🎯</span><span>Зачёт</span>
+        </button>
+        <button type="button" data-tab="practice" class="nav-tab py-2 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+          <span>🧩</span><span>Тренажёр</span>
+        </button>
+        <button type="button" data-tab="phonetics" class="nav-tab py-2 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+          <span>🗣️</span><span>Чтение</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-4">
+
+    <!-- Unified Block & Filter Selector (shared on Учить, Зачёт, Тренажёр) -->
+    <section id="shared-filters" class="mb-4 bg-white border border-[#E6E0D6] rounded-2xl p-3 sm:p-3.5 shadow-2xs">
+      <!-- Top filter row -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5" id="range-pills">
+          <button type="button" data-range="all" class="seg-btn is-active px-2.5 py-1.5 rounded-lg text-xs font-medium transition">Все 100</button>
+          <button type="button" data-range="unmastered" class="seg-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition">Невыученные</button>
+          <button type="button" data-range="starred" class="seg-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition">★ Трудные</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-shuffle" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#E6E0D6] bg-[#FAF8F5] hover:bg-[#F0EBE2] text-[#1E2430] transition items-center gap-1">
+            <span>🔀</span><span id="shuffle-label">Вперемешку</span>
+          </button>
+          <span id="deck-count" class="px-2.5 py-1 rounded-lg bg-[#FDF2F3] text-[#8B2635] text-xs font-semibold whitespace-nowrap">100 фраз</span>
+        </div>
+      </div>
+
+      <!-- 5 Block Buttons: 3 cols on small phone (wraps cleanly to 2 rows), 5 cols on desktop — ZERO squishing! -->
+      <div class="mt-2.5 grid grid-cols-3 sm:grid-cols-5 gap-1.5" id="block-bars"></div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 1 (DEFAULT): LEARN / STUDY LIST (УЧИТЬ) -->
+    <!-- ========================================== -->
+    <section id="view-learn" class="fade-in">
+      <!-- Helpful Study Toolbar + CTA to Quiz this block -->
+      <div class="bg-white border border-[#E6E0D6] rounded-2xl p-3.5 mb-3.5 space-y-2.5">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="learn-search" type="search" placeholder="Поиск по номеру, переводу или латыни..."
+            class="flex-1 px-3.5 py-2 rounded-xl border border-[#E6E0D6] bg-[#FAF8F5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B2635]/25 text-sm" />
+          <button id="btn-start-exam-from-learn" type="button"
+            class="px-4 py-2 rounded-xl bg-[#8B2635] hover:bg-[#711D2A] text-white text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+            🎯 Проверить выбранное на зачёте →
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5F6878]">
+          <span id="learn-hint-text">Читай фразы по блокам, слушай произношение и отмечай выученные.</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-[#1E2430]">
+            <input id="learn-hide-latin" type="checkbox" class="rounded accent-[#8B2635]" />
+            <span>Скрыть латынь (проверить себя)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="learn-container" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: ORAL EXAM (ЗАЧЁТ)                   -->
+    <!-- ========================================== -->
+    <section id="view-exam" class="hidden fade-in">
+      <div id="exam-card-wrap" class="bg-white border border-[#E6E0D6] rounded-2xl shadow-sm overflow-hidden">
+        <!-- Timer bar -->
+        <div id="exam-timer-track" class="h-1 bg-[#F0EBE2] hidden">
+          <div id="exam-timer-bar" class="h-full bg-[#8B2635] transition-all duration-100" style="width:100%"></div>
+        </div>
+
+        <!-- Clean Single-Line Card Header -->
+        <div class="px-4 sm:px-6 py-3 bg-[#FAF8F5]/80 border-b border-[#EDE8DF] flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span id="exam-num" class="px-2 py-0.5 rounded-md bg-white border border-[#E6E0D6] font-bold text-[#8B2635]">#1</span>
+            <span id="exam-pos" class="font-medium text-[#5F6878]">1 из 100</span>
+            <span id="exam-status-badge" class="hidden px-2 py-0.5 rounded-md text-[11px] font-medium"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="exam-toggle-opts" type="button" class="px-2.5 py-1 rounded-lg border border-[#E6E0D6] bg-white hover:bg-[#FAF8F5] text-[#5F6878] font-medium transition">
+              ⚙ Опции
+            </button>
+            <button id="exam-star" type="button" title="В трудные"
+              class="px-2.5 py-1 rounded-lg border border-[#E6E0D6] bg-white font-medium hover:bg-[#FAF8F5] transition">
+              ☆
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Exam Options (hidden by default to keep card super clean!) -->
+        <div id="exam-opts-drawer" class="hidden px-4 sm:px-6 py-2.5 bg-[#FAF8F5] border-b border-[#EDE8DF] flex flex-wrap items-center gap-3 text-xs">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-[#1E2430]">
+            <input id="opt-show-stress" type="checkbox" checked class="rounded accent-[#8B2635]" />
+            <span>Показывать ударения</span>
+          </label>
+          <select id="opt-prompt-mode" class="rounded-lg border border-[#E6E0D6] bg-white px-2 py-1 text-xs font-medium text-[#1E2430]">
+            <option value="both">Перевод + аналог</option>
+            <option value="ru">Только перевод</option>
+            <option value="analogue">Только аналог</option>
+          </select>
+          <select id="opt-timer" class="rounded-lg border border-[#E6E0D6] bg-white px-2 py-1 text-xs font-medium text-[#1E2430]">
+            <option value="0">Без таймера</option>
+            <option value="7">⏱ 7 сек</option>
+            <option value="12">⏱ 12 сек</option>
+            <option value="20">⏱ 20 сек</option>
+          </select>
+        </div>
+
+        <div class="p-5 sm:p-7">
+          <!-- Russian Prompt -->
+          <div class="text-center py-3 sm:py-5 px-1">
+            <div class="inline-flex items-center gap-2 text-xs font-semibold text-[#8B2635] mb-2">
+              <span class="uppercase tracking-wider">Назови на латыни вслух</span>
+              <span id="exam-timer-text" class="hidden px-1.5 py-0.5 rounded bg-[#FDF2F3] text-[#8B2635] font-mono"></span>
+            </div>
+            <h2 id="exam-ru" class="text-2xl sm:text-3xl font-bold text-[#1E2430] leading-snug max-w-2xl mx-auto"></h2>
+            <p id="exam-analogue" class="mt-2 text-sm text-[#5F6878] italic hidden"></p>
+
+            <!-- Hints -->
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <button id="exam-hint-letters" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#F0EBE2] border border-[#E6E0D6] text-xs font-medium text-[#5F6878] transition">
+                💡 Первые буквы <span class="hidden sm:inline opacity-70">(H)</span>
+              </button>
+              <button id="exam-hint-dict" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#F0EBE2] border border-[#E6E0D6] text-xs font-medium text-[#5F6878] transition">
+                📖 Словарные слова
+              </button>
+            </div>
+
+            <div id="exam-hints-box" class="mt-3 max-w-xl mx-auto space-y-2 hidden text-left">
+              <div id="exam-hint-letters-out" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-base font-latin text-amber-950 text-center tracking-wide"></div>
+              <div id="exam-hint-dict-out" class="hidden px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E6E0D6] text-xs text-[#5F6878] space-y-1"></div>
+            </div>
+          </div>
+
+          <!-- Reveal Button -->
+          <div id="exam-reveal-wrap" class="mt-3 text-center">
+            <button id="exam-reveal-btn" type="button"
+              class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[#8B2635] hover:bg-[#711D2A] text-white font-semibold text-sm sm:text-base shadow-sm transition">
+              Показать ответ и произношение <span class="hidden sm:inline opacity-75 text-xs font-normal ml-1">(Пробел)</span>
+            </button>
+          </div>
+
+          <!-- Revealed Answer -->
+          <div id="exam-answer-wrap" class="hidden mt-4 pt-5 border-t border-[#E6E0D6] fade-in">
+            <div class="text-center">
+              <div class="flex items-center justify-center flex-wrap gap-2">
+                <p id="exam-latin" class="font-latin text-2xl sm:text-3xl font-semibold text-[#1E2430] leading-snug"></p>
+                <span id="exam-abbr" class="hidden px-2 py-0.5 rounded bg-[#F3EFE8] text-xs font-mono font-semibold text-[#5F6878]"></span>
+              </div>
+
+              <!-- Phonetic Transcription -->
+              <div class="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FDF2F3] border border-[#F5D0D5] text-base sm:text-lg text-[#1E2430]">
+                <span class="text-xs font-semibold uppercase tracking-wide text-[#8B2635]">Читается:</span>
+                <span id="exam-tr" class="font-medium"></span>
+              </div>
+
+              <!-- Latin Audio -->
+              <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+                <button id="exam-speak-la" type="button"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1E2430] hover:bg-[#2F3747] text-white text-xs sm:text-sm font-medium transition">
+                  <span>🔊</span> Послушать латынь <span class="hidden sm:inline opacity-70">(L)</span>
+                </button>
+                <button id="exam-speak-la-slow" type="button"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF8F5] hover:bg-[#F0EBE2] border border-[#E6E0D6] text-xs sm:text-sm font-medium text-[#1E2430] transition">
+                  <span>🐢</span> Медленно
+                </button>
+              </div>
+
+              <!-- Pronunciation Rules -->
+              <div id="exam-rules" class="mt-3.5 flex flex-wrap items-center justify-center gap-1.5"></div>
+            </div>
+
+            <!-- Dictionary Forms -->
+            <details class="mt-4 rounded-xl bg-[#FAF8F5] border border-[#E6E0D6] px-3.5 py-2.5">
+              <summary class="text-xs font-semibold text-[#5F6878] cursor-pointer select-none">Словарный разбор</summary>
+              <ul id="exam-dict" class="mt-2 text-xs sm:text-sm text-[#1E2430] space-y-1"></ul>
+            </details>
+
+            <!-- Self-Assessment -->
+            <div class="mt-5">
+              <div class="text-center text-xs font-medium text-[#5F6878] mb-2">Как получилось ответить?</div>
+              <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                <button id="exam-rate-again" type="button"
+                  class="py-3 px-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-900 font-semibold text-xs sm:text-sm transition flex flex-col items-center gap-0.5">
+                  <span>❌ Не помню</span>
+                  <span class="text-[10px] sm:text-[11px] font-normal opacity-75">Вернётся скоро</span>
+                </button>
+                <button id="exam-rate-hard" type="button"
+                  class="py-3 px-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-xs sm:text-sm transition flex flex-col items-center gap-0.5">
+                  <span>🤔 С ошибкой</span>
+                  <span class="text-[10px] sm:text-[11px] font-normal opacity-75">На повторение</span>
+                </button>
+                <button id="exam-rate-good" type="button"
+                  class="py-3 px-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-semibold text-xs sm:text-sm transition flex flex-col items-center gap-0.5">
+                  <span>✅ Чётко</span>
+                  <span class="text-[10px] sm:text-[11px] font-normal opacity-75">Выучено</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="exam-empty" class="hidden bg-white border border-[#E6E0D6] rounded-2xl p-8 text-center">
+        <div class="text-3xl mb-2">🎉</div>
+        <h3 class="text-lg font-bold text-[#1E2430]">В этой выборке карточек нет</h3>
+        <p class="text-sm text-[#5F6878] mt-1">Выбери другой блок выше или переключись на «Все 100».</p>
+        <button id="exam-reset-filter" type="button" class="mt-4 px-4 py-2 rounded-xl bg-[#8B2635] text-white text-sm font-medium hover:bg-[#711D2A] transition">
+          Показать все 100
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: PRACTICE (КАРТОЧКИ + СОБЕРИ/НАПИШИ) -->
+    <!-- ========================================== -->
+    <section id="view-practice" class="hidden fade-in">
+      <!-- 3-Way Sub-Mode Switcher -->
+      <div class="mb-3.5 grid grid-cols-3 gap-1.5 bg-white border border-[#E6E0D6] rounded-xl p-1.5">
+        <button id="pmode-cards" type="button" class="seg-btn is-active py-2 px-2 rounded-lg text-xs sm:text-sm font-medium transition">🃏 Карточки</button>
+        <button id="pmode-tiles" type="button" class="seg-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-medium transition">🧩 Из слов</button>
+        <button id="pmode-type" type="button" class="seg-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-medium transition">⌨️ Написать</button>
+      </div>
+
+      <!-- SUB-VIEW A: FLASHCARDS -->
+      <div id="sub-cards">
+        <div id="flashcard-wrap" class="bg-white border border-[#E6E0D6] rounded-2xl shadow-sm overflow-hidden">
+          <div class="px-4 sm:px-6 py-3 bg-[#FAF8F5]/80 border-b border-[#EDE8DF] flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span id="fc-num" class="px-2 py-0.5 rounded-md bg-white border border-[#E6E0D6] font-bold text-[#8B2635]">#1</span>
+              <span id="card-pos" class="font-medium text-[#5F6878]">1 / 100</span>
+              <span id="fc-status-badge" class="hidden px-2 py-0.5 rounded-md text-[11px] font-medium"></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="card-dir-rula" type="button" class="seg-btn is-active px-2 py-1 rounded-lg font-medium transition">RU → LA</button>
+              <button id="card-dir-laru" type="button" class="seg-btn px-2 py-1 rounded-lg font-medium transition">LA → RU</button>
+              <button id="fc-star" type="button" class="px-2 py-1 rounded-lg border border-[#E6E0D6] bg-white font-medium hover:bg-[#FAF8F5] transition">☆</button>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-7">
+            <div id="fc-surface" class="min-h-[200px] flex flex-col items-center justify-center text-center py-6 px-3 rounded-xl bg-[#FAF8F5] border border-[#E6E0D6] cursor-pointer hover:border-[#C9BFB0] transition">
+              <div id="fc-side-label" class="text-[11px] font-semibold uppercase tracking-wider text-[#8B2635] mb-2">Перевод на русский</div>
+              <div id="fc-main-text" class="text-2xl sm:text-3xl font-bold text-[#1E2430] leading-snug max-w-2xl"></div>
+              <div id="fc-sub-text" class="mt-2.5 text-sm text-[#5F6878]"></div>
+              <div id="fc-tr-box" class="hidden mt-3 px-4 py-1.5 rounded-xl bg-[#FDF2F3] border border-[#F5D0D5] text-base font-medium text-[#1E2430]"></div>
+              <div id="fc-rules" class="hidden mt-3 flex flex-wrap justify-center gap-1.5"></div>
+              <div class="mt-5 text-xs text-[#5F6878]">Нажми на карточку, чтобы перевернуть</div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button id="fc-speak-la" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#1E2430] hover:bg-[#2F3747] text-white text-xs font-medium transition">🔊 Латынь</button>
+                <button id="fc-speak-la-slow" type="button" class="px-3 py-1.5 rounded-lg bg-[#FAF8F5] hover:bg-[#F0EBE2] border border-[#E6E0D6] text-xs font-medium transition">🐢 Медленно</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="fc-mark-review" type="button" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-medium transition">Повторить</button>
+                <button id="fc-mark-mastered" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-medium transition">✓ Знаю</button>
+              </div>
+            </div>
+
+            <details class="mt-4 rounded-xl bg-[#FAF8F5] border border-[#E6E0D6] px-3.5 py-2.5">
+              <summary class="text-xs font-semibold text-[#5F6878] cursor-pointer select-none">Словарный разбор</summary>
+              <ul id="fc-dict" class="mt-2 text-xs sm:text-sm text-[#1E2430] space-y-1"></ul>
+            </details>
+
+            <div class="mt-5 flex items-center justify-between gap-2">
+              <button id="fc-prev" type="button" class="px-4 py-2 rounded-xl border border-[#E6E0D6] bg-white hover:bg-[#FAF8F5] text-sm font-medium transition">← Назад</button>
+              <button id="fc-flip-btn" type="button" class="px-5 py-2 rounded-xl bg-[#8B2635] hover:bg-[#711D2A] text-white text-sm font-medium transition">Перевернуть</button>
+              <button id="fc-next" type="button" class="px-4 py-2 rounded-xl border border-[#E6E0D6] bg-white hover:bg-[#FAF8F5] text-sm font-medium transition">Дальше →</button>
+            </div>
+          </div>
+        </div>
+        <div id="fc-empty" class="hidden bg-white border border-[#E6E0D6] rounded-2xl p-8 text-center">
+          <p class="text-sm text-[#5F6878]">В этой выборке карточек нет. Выбери другой блок выше.</p>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: BUILDER / TYPING -->
+      <div id="sub-builder" class="hidden">
+        <div id="builder-card" class="bg-white border border-[#E6E0D6] rounded-2xl shadow-sm overflow-hidden">
+          <div class="px-4 sm:px-6 py-3 bg-[#FAF8F5]/80 border-b border-[#EDE8DF] flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span id="b-num" class="px-2 py-0.5 rounded-md bg-white border border-[#E6E0D6] font-bold text-[#8B2635]">#1</span>
+              <span id="b-pos" class="font-medium text-[#5F6878]">1 / 100</span>
+            </div>
+            <span class="text-[#5F6878]">Собери латинскую фразу</span>
+          </div>
+
+          <div class="p-5 sm:p-7">
+            <h3 id="b-ru" class="text-xl sm:text-2xl font-bold text-[#1E2430] text-center my-2"></h3>
+            <p id="b-analogue" class="text-sm text-[#5F6878] italic text-center mb-4 hidden"></p>
+
+            <!-- Tiles -->
+            <div id="b-tiles-area" class="mt-4">
+              <div id="b-selected-zone" class="min-h-[64px] p-3 rounded-xl bg-[#FAF8F5] border-2 border-dashed border-[#D6CEC2] flex flex-wrap gap-2 items-center justify-center mb-4">
+                <span class="text-xs text-[#5F6878]">Нажимай на слова ниже по порядку</span>
+              </div>
+              <div id="b-bank-zone" class="flex flex-wrap gap-2 justify-center mb-5"></div>
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <button id="b-clear-tiles" type="button" class="px-4 py-2 rounded-xl border border-[#E6E0D6] bg-white hover:bg-[#FAF8F5] text-sm font-medium transition">Очистить</button>
+                <button id="b-check-tiles" type="button" class="px-6 py-2 rounded-xl bg-[#8B2635] hover:bg-[#711D2A] text-white text-sm font-semibold transition">Проверить</button>
+              </div>
+            </div>
+
+            <!-- Type -->
+            <div id="b-type-area" class="hidden mt-4">
+              <div class="max-w-xl mx-auto">
+                <input id="b-input" type="text" autocomplete="off" spellcheck="false"
+                  placeholder="Введи латинскую фразу (без ударений)..."
+                  class="w-full px-4 py-3 rounded-xl border border-[#D6CEC2] bg-[#FAF8F5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B2635]/30 focus:border-[#8B2635] text-base font-latin" />
+                <div class="mt-3 flex items-center justify-center gap-2">
+                  <button id="b-check-type" type="button" class="px-6 py-2 rounded-xl bg-[#8B2635] hover:bg-[#711D2A] text-white text-sm font-semibold transition">Проверить</button>
+                  <button id="b-giveup" type="button" class="px-4 py-2 rounded-xl border border-[#E6E0D6] bg-white hover:bg-[#FAF8F5] text-sm font-medium transition">Ответ</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Feedback -->
+            <div id="b-feedback" class="hidden mt-5 p-4 rounded-xl border fade-in">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div id="b-fb-title" class="font-bold text-sm"></div>
+                <button id="b-speak-la" type="button" class="px-3 py-1 rounded-lg bg-[#1E2430] text-white text-xs font-medium hover:bg-[#2F3747] transition">🔊 Латынь</button>
+              </div>
+              <div id="b-fb-diff" class="mt-2 text-sm font-latin"></div>
+              <div id="b-fb-correct" class="mt-2 font-latin text-lg font-semibold text-[#1E2430]"></div>
+              <div id="b-fb-tr" class="mt-1 text-sm text-[#8B2635] font-medium"></div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-[#E6E0D6] flex items-center justify-between">
+              <button id="b-prev" type="button" class="px-4 py-2 rounded-xl border border-[#E6E0D6] bg-white hover:bg-[#FAF8F5] text-sm font-medium transition">← Назад</button>
+              <button id="b-next" type="button" class="px-5 py-2 rounded-xl bg-[#1E2430] hover:bg-[#2F3747] text-white text-sm font-medium transition">Дальше →</button>
+            </div>
+          </div>
+        </div>
+        <div id="b-empty" class="hidden bg-white border border-[#E6E0D6] rounded-2xl p-8 text-center">
+          <p class="text-sm text-[#5F6878]">В этой выборке карточек нет. Выбери другой блок выше.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: PRONUNCIATION GUIDE (ЧТЕНИЕ)        -->
+    <!-- ========================================== -->
+    <section id="view-phonetics" class="hidden fade-in space-y-4">
+      <div class="bg-white border border-[#E6E0D6] rounded-2xl p-5 shadow-2xs">
+        <h2 class="text-lg font-bold text-[#1E2430]">Как правильно читать латынь</h2>
+        <p class="mt-1 text-sm text-[#5F6878]">
+          Традиционное академическое (медицинское) произношение. Нажми на любой пример из первых 100 афоризмов, чтобы послушать его.
+        </p>
+      </div>
+      <div id="phonetics-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-[#E6E0D6] rounded-2xl max-w-md w-full p-5 shadow-xl fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-[#1E2430]">Настройки озвучки и прогресса</h3>
+        <button id="btn-close-settings" type="button" class="p-1 rounded-lg hover:bg-[#FAF8F5] text-[#5F6878]">✕</button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-[#5F6878] uppercase tracking-wider mb-1.5">Голос для латинских фраз</label>
+          <select id="set-la-voice-mode" class="w-full px-3 py-2 rounded-xl border border-[#E6E0D6] bg-[#FAF8F5] text-sm">
+            <option value="auto">Авто (академический DE или транскрипция RU)</option>
+            <option value="ru-tr">По русской транскрипции (точно c=[ц], ti=[ци])</option>
+            <option value="de">Немецкий голос (близок к мед. латыни)</option>
+            <option value="it">Итальянский голос (мягкое классическое чтение)</option>
+          </select>
+          <p id="voice-status-note" class="mt-1.5 text-xs text-[#5F6878]"></p>
+        </div>
+
+        <div class="pt-3 border-t border-[#E6E0D6]">
+          <div class="text-xs font-semibold text-[#5F6878] uppercase tracking-wider mb-2">Сброс прогресса</div>
+          <div id="reset-confirm-row" class="flex items-center justify-between gap-2">
+            <span class="text-xs text-[#5F6878]">Сбросить отметки «Выучено», «Повторить» и серию</span>
+            <button id="btn-ask-reset" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold transition shrink-0">
+              Сбросить
+            </button>
+          </div>
+          <div id="reset-double-check" class="hidden mt-2 p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
+            <span class="text-xs text-rose-900 font-medium">Точно сбросить весь прогресс?</span>
+            <div class="flex gap-1.5">
+              <button id="btn-cancel-reset" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-xs font-medium">Отмена</button>
+              <button id="btn-do-reset" type="button" class="px-2.5 py-1 rounded-lg bg-rose-700 text-white text-xs font-semibold">Да, сбросить</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 text-right">
+        <button id="btn-save-settings" type="button" class="px-4 py-2 rounded-xl bg-[#1E2430] text-white text-sm font-medium hover:bg-[#2F3747] transition">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[#1E2430] text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    const APHORISMS = [{"id": 1, "latin": "Ab inítĭo", "plain": "Ab initio", "abbr": "", "ru": "С начала", "analogue": "", "dict": ["inítĭum, i n начало;", "ab с, от (cum Abl.)"], "tr": "аб инИ́цио", "rules": ["ti + гл. → [ци]"]}, {"id": 2, "latin": "Absḗnte aegrṓto", "plain": "Absente aegroto", "abbr": "", "ru": "В отсутствии больного", "analogue": "", "dict": ["Aegrṓtus, i m больной;", "ábsens, ntis отсутствующий;", "absum, afui (abfui), (afuturus), abesse не быть, не находиться, отсутствовать"], "tr": "абсЕ́нте эгрО́то", "rules": ["ae/oe → [э]"]}, {"id": 3, "latin": "Abȳ́ssus abȳ́ssum ínvŏcat", "plain": "Abyssus abyssum invocat", "abbr": "", "ru": "Бездна бездну призывает", "analogue": "одно бедствие влечет за собой другое бедствие", "dict": ["Abȳ́ssus, i f бездна;", "invóco, āvi, ātum, āre призывать"], "tr": "абИ́ссус абИ́ссум И́нвокат", "rules": []}, {"id": 4, "latin": "Ad Kalḗndas Gráecas", "plain": "Ad Kalendas Graecas", "abbr": "", "ru": "до греческих календ", "analogue": "Когда рак на горе свистнет/ после дождика в четверг", "dict": ["Kalḗndae, ārum f календы; Gráecus, a um греческий;", "Ad до (cum Acc.)"], "tr": "ад калЕ́ндас грЭ́кас", "rules": ["ae/oe → [э]"]}, {"id": 5, "latin": "Aliḗna vítĭa in ócŭlis habḗmus, térgo nóstra sunt.", "plain": "Aliena vitia in oculis habemus, tergo nostra sunt.", "abbr": "", "ru": "Чужие пороки у нас на глазах, а свои за спиной", "analogue": "В чужом глазу соринку увидит, а в своем бревна не замечает", "dict": ["Aliḗnus, a um чужой;", "Vítĭum, i n порок;", "ócŭlus, i m глаз;", "Térgum, i n спина;", "nóster, tra, trum наш;", "hábĕo, ui, itum, ēre иметь;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "алиЭ́на вИ́циа ин О́кулис хабЕ́мус, тЕ́рго нО́стра сунт.", "rules": ["ti + гл. → [ци]", "h → [г/х придых.]"]}, {"id": 6, "latin": "Álĭis inserviḗndo cónsŭmor", "plain": "Aliis inserviendo consumor", "abbr": "", "ru": "Служа другим, расточаю себя", "analogue": "Светя другим, сгораю сам", "dict": ["Álĭus, a, ud, другой (из многих);", "consūmo, sumpsi, sumptum, ere расходовать, растрачивать;", "insérvĭo, īvi (iī), ītum, īre, служить"], "tr": "А́лиис инсервиЭ́ндо кО́нсумор", "rules": []}, {"id": 7, "latin": "Álma máter", "plain": "Alma mater", "abbr": "", "ru": "Кормящая мать", "analogue": "старинное название учебных заведений/ университетов", "dict": ["Álmus, a, um кормящий; Máter, mátris f, мать"], "tr": "А́льма мА́тер", "rules": ["l → мягкое [ль]"]}, {"id": 8, "latin": "Amī́cus cértus in re incḗrta cérnĭtur", "plain": "Amicus certus in re incerta cernitur", "abbr": "", "ru": "Верный друг познается в неверном деле", "analogue": "Друг познается в беде", "dict": ["Amī́cus, i m друг;", "Cértus, a, um верный;", "Res, rei f дело;", "Incḗrtus, a, um неверный;", "cérno, crēvi, crētum, ere познавать, узнавать;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "амИ́кус цЕ́ртус ин ре инцЕ́рта цЕ́рнитур", "rules": ["c + e/i/ae → [ц]"]}, {"id": 9, "latin": "Amī́cus Pláto, sed mágis amī́ca vérĭtas", "plain": "Amicus Plato, sed magis amica veritas", "abbr": "", "ru": "Платон друг, но большая подруга истина", "analogue": "Платон мне друг, но истина дороже", "dict": ["Amī́cus, i m друг;", "Pláto, ōnis m;", "Amī́ca, ae f подруга;", "Vérĭtas, ātis f истина;", "Sed но"], "tr": "амИ́кус плА́то, сед мА́гис амИ́ка вЕ́ритас", "rules": []}, {"id": 10, "latin": "Ánno ánte Chrístum =AAC", "plain": "Anno ante Christum", "abbr": "AAC", "ru": "Лет до рождества Христова", "analogue": "Лет до нашей эры", "dict": ["Ánnus, i m год;", "Chrístus, i m Христос;", "Ante перед, до (cum Acc.)"], "tr": "А́нно А́нте хрИ́стум", "rules": ["ch → [х]"]}, {"id": 11, "latin": "Ánno Dómĭni = AD", "plain": "Anno Domini", "abbr": "AD", "ru": "в Год Господа", "analogue": "Нашей эры", "dict": ["ánnus, i m год;", "Dómĭnus, i m Господь"], "tr": "А́нно дО́мини", "rules": []}, {"id": 12, "latin": "Ánte Chrístum = AC", "plain": "Ante Christum", "abbr": "AC", "ru": "До рождества Христова", "analogue": "До нашей эры", "dict": ["Chrístus, i m Христос;", "Ante перед, до (cum Acc.)"], "tr": "А́нте хрИ́стум", "rules": ["ch → [х]"]}, {"id": 13, "latin": "Ánte merídĭem = AM", "plain": "Ante meridiem", "abbr": "AM", "ru": "До полудня", "analogue": "", "dict": ["Merídĭes, ēi m полдень", "Ante перед, до (cum Acc.)"], "tr": "А́нте мерИ́диэм", "rules": []}, {"id": 14, "latin": "Áqua et pánis, víta cánis", "plain": "Aqua et panis, vita canis", "abbr": "", "ru": "Вода и хлеб- жизнь собаки", "analogue": "", "dict": ["Áqua, ae f вода;", "Pánis, is m хлеб;", "Víta, ae f жизнь;", "Cánis, is m собака"], "tr": "А́ква эт пА́нис, вИ́та кА́нис", "rules": ["qu → [кв]"]}, {"id": 15, "latin": "Áquĭla non cáptat múscas", "plain": "Aquila non captat muscas", "abbr": "", "ru": "Орел не ловит мух", "analogue": "", "dict": ["aquī́la, ae f орел;", "Músca, ae f муха;", "cápto, āvi, ātum, āre ловить"], "tr": "А́квила нон кА́птат мУ́скас", "rules": ["qu → [кв]"]}, {"id": 16, "latin": "Árbor vítae", "plain": "Arbor vitae", "abbr": "", "ru": "Древо жизни", "analogue": "", "dict": ["Árbor, oris f дерево;", "Víta, ae f жизнь"], "tr": "А́рбор вИ́тэ", "rules": ["ae/oe → [э]"]}, {"id": 17, "latin": "Ars curā́ndi", "plain": "Ars curandi", "abbr": "", "ru": "Искусство лечения", "analogue": "", "dict": ["Ars, artis f искусство;", "curo, āvi, ātum, āre лечить, заботиться"], "tr": "арс курА́нди", "rules": []}, {"id": 18, "latin": "Árte et humanitā́te, labṓre et sciéntĭa", "plain": "Arte et humanitate, labore et scientia", "abbr": "", "ru": "Искусством и человеколюбием, трудом и знанием (медицинский девиз Гиппократа)", "analogue": "", "dict": ["Art, artis f искусство;", "Humánĭtas, ātis f человечность;", "Lábor, ōris m труд;", "Sciéntĭa, ae f знание"], "tr": "А́рте эт хуманитА́те, лабО́ре эт сциЭ́нциа", "rules": ["c + e/i/ae → [ц]", "ti + гл. → [ци]", "h → [г/х придых.]"]}, {"id": 19, "latin": "Ártes móllĭunt móres", "plain": "Artes molliunt mores", "abbr": "", "ru": "Искусства смягчают нравы", "analogue": "", "dict": ["Ars, artis f искусство;", "Mos, moris m нрав;", "móllĭo, īvi (iī), ītum, īre  смягчать, облагораживать"], "tr": "А́ртес мО́ллиунт мО́рес", "rules": []}, {"id": 20, "latin": "Audácĭa pro múro habḗtur", "plain": "Audacia pro muro habetur", "abbr": "", "ru": "Храбрость заменяет стены", "analogue": "", "dict": ["Audácĭa, ae f храбрость ;", "Múrus, i m стена;", "hábĕo, ui, itum, ēre считаться, заключать в себе, иметь, владеть;", "pro за, для, в пользу (cum Abl.)"], "tr": "аудА́циа про мУ́ро хабЕ́тур", "rules": ["c + e/i/ae → [ц]", "au → [ау]", "h → [г/х придых.]"]}, {"id": 21, "latin": "Audiā́tur et áltĕra pars", "plain": "Audiatur et altera pars", "abbr": "", "ru": "Пусть будет выслушана и другая сторона", "analogue": "", "dict": ["Álter, ĕra, ĕrum другой;", "Pars, partis f сторона;", "áudĭo, īvi (iī), ītum, īre слушать"], "tr": "аудиА́тур эт А́льтера парс", "rules": ["au → [ау]", "l → мягкое [ль]"]}, {"id": 22, "latin": "Aurṓra músis amī́ca", "plain": "Aurora musis amica", "abbr": "", "ru": "Аврора-подруга муз", "analogue": "Утро вечера мудренее", "dict": ["Aurṓra, ae f Аврора;", "Músa, ae f Муза;", "Amī́ca, ae f подруга"], "tr": "аурО́ра мУ́зис амИ́ка", "rules": ["au → [ау]", "s между гл. → [з]"]}, {"id": 23, "latin": "Bárba créscit, cáput néscit", "plain": "Barba crescit, caput nescit", "abbr": "", "ru": "Борода растет, голова не знает", "analogue": "На голове густо, в голове пусто", "dict": ["bárba, ae f Борода;", "Cáput, itis n Голова;", "crésco, crēvi, crētum, ere расти, вырастать;", "néscĭo, īvi (iī), ītum, īre не знать, не уметь"], "tr": "бА́рба крЕ́сцит, кА́пут нЕ́сцит", "rules": ["c + e/i/ae → [ц]"]}, {"id": 24, "latin": "Béne dignóscĭtur – béne curā́tur", "plain": "Bene dignoscitur – bene curatur", "abbr": "", "ru": "Хорошо распознается- хорошо вылечивается", "analogue": "", "dict": ["dignṓsco, (g)nōvi, (g)nōtum, ere распознавать, узнавать;", "cúro, āvi, ātum, āre лечить, заботиться"], "tr": "бЕ́не дигнО́сцитур — бЕ́не курА́тур", "rules": ["c + e/i/ae → [ц]"]}, {"id": 25, "latin": "Bónum inítĭum – dimídĭum fácti", "plain": "Bonum initium – dimidium facti", "abbr": "", "ru": "Хорошее начало - половина дела", "analogue": "", "dict": ["bónus, a, um хороший;", "inítĭum, i n начало;", "dimídĭum, i n половина;", "fáctum, i n дело"], "tr": "бО́нум инИ́циум — димИ́диум фА́кти", "rules": ["ti + гл. → [ци]"]}, {"id": 26, "latin": "Cáput múndi", "plain": "Caput mundi", "abbr": "", "ru": "Голова мира", "analogue": "Центр вселенной, столица мира", "dict": ["cáput, itis n голова;", "múndus, i m мир"], "tr": "кА́пут мУ́нди", "rules": []}, {"id": 27, "latin": "Cásus bélli", "plain": "Casus belli", "abbr": "", "ru": "Повод для войны", "analogue": "", "dict": ["cásus, us m случай;", "béllum, i n война"], "tr": "кА́зус бЕ́лли", "rules": ["s между гл. → [з]"]}, {"id": 28, "latin": "Cásus extraordinárĭus", "plain": "Casus extraordinarius", "abbr": "", "ru": "Необычный случай", "analogue": "", "dict": ["cásus, us m случай;", "extraordinárĭus, a, um необычный"], "tr": "кА́зус экстраординА́риус", "rules": ["s между гл. → [з]", "x → [кс]"]}, {"id": 29, "latin": "Cásus ordinárĭus", "plain": "Casus ordinarius", "abbr": "", "ru": "Обычный случай", "analogue": "", "dict": ["cásus, us m случай;", "ordinárĭus, a, um обычный"], "tr": "кА́зус ординА́риус", "rules": ["s между гл. → [з]"]}, {"id": 30, "latin": "Cáusa próxĭma", "plain": "Causa proxima", "abbr": "", "ru": "Непосредственная причина", "analogue": "", "dict": ["cáusa, ae f причина;", "próxĭmus, a, um ближайший"], "tr": "кА́уза прО́ксима", "rules": ["au → [ау]", "s между гл. → [з]", "x → [кс]"]}, {"id": 31, "latin": "Círcŭlus vitiṓsus", "plain": "Circulus vitiosus", "abbr": "", "ru": "Порочный круг", "analogue": "", "dict": ["círcŭlus, i m круг;", "vitiṓsus, a, um порочный"], "tr": "цИ́ркулус вициО́зус", "rules": ["c + e/i/ae → [ц]", "ti + гл. → [ци]", "s между гл. → [з]"]}, {"id": 32, "latin": "Clávus clávo péllĭtur", "plain": "Clavus clavo pellitur", "abbr": "", "ru": "Гвоздь гвоздем выбивается", "analogue": "Клин клином вышибают", "dict": ["clávus, i m гвоздь;", "p𝑒́llo, p𝑒́pŭli, p𝑢́lsum, 𝑒̆re бить, толкать, изгонять, прогонять"], "tr": "клА́вус клА́во пЕ́ллитур", "rules": []}, {"id": 33, "latin": "Cógĭto, érgo sum", "plain": "Cogito, ergo sum", "abbr": "", "ru": "Мыслю, следовательно существую", "analogue": "", "dict": ["c𝑜́g𝚤̆to, āvi, ātum, āre мыслить, размышлять;", "sum, fuī, esse быть;", "ergo следовательно"], "tr": "кО́гито, Э́рго сум", "rules": []}, {"id": 34, "latin": "Condítĭo síne qua non", "plain": "Conditio sine qua non", "abbr": "", "ru": "Условие, без которого нет (необходимое условие)", "analogue": "", "dict": ["Sine без (cum Abl.);", "condítĭo, ōnis f условие;", "quis, qua(quae), quid некто, нечто"], "tr": "кондИ́цио сИ́не ква нон", "rules": ["ti + гл. → [ци]", "qu → [кв]"]}, {"id": 35, "latin": "Consciéntĭa mílle téstes", "plain": "Conscientia mille testes", "abbr": "", "ru": "Совесть - тысяча свидетелей", "analogue": "Совесть без зубов, а грызет", "dict": ["consciéntĭa, ae f совесть;", "téstis, is m свидетель;", "mīlle (mīle) тысяча, множество"], "tr": "консциЭ́нциа мИ́лле тЕ́стес", "rules": ["c + e/i/ae → [ц]", "ti + гл. → [ци]"]}, {"id": 36, "latin": "Consḗnsus ómnĭum", "plain": "Consensus omnium", "abbr": "", "ru": "Общее согласие, согласие всех", "analogue": "", "dict": ["consénsus, us m согласие;", "ómnis, e весь"], "tr": "консЕ́нсус О́мниум", "rules": []}, {"id": 37, "latin": "Consuetū́do est áltĕra natū́ra", "plain": "Consuetudo est altera natura", "abbr": "", "ru": "Привычка - вторая природа", "analogue": "", "dict": ["consuetū́do, inis f привычка;", "áltĕr, era, erum другой;  natū́ra, ae f природа;", "sum, fuī, esse быть"], "tr": "консвэтУ́до эст А́льтера натУ́ра", "rules": ["su + гл. → [св]", "l → мягкое [ль]"]}, {"id": 38, "latin": "Cóntra vim mórtis non est medicā́men in hórtis", "plain": "Contra vim mortis non est medicamen in hortis", "abbr": "", "ru": "Против силы смерти в огородах (садах) нет лекарства", "analogue": "", "dict": ["contra (cum Acc.) напротив, против;", "vis, vis f сила;", "mors, mórtis f смерть; medicā́men, inis n лекарство;", "hórtus, i m сад;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "кО́нтра вим мО́ртис нон эст медикА́мен ин хО́ртис", "rules": ["h → [г/х придых.]"]}, {"id": 39, "latin": "Contrárĭa contrárĭis curā́ntur", "plain": "Contraria contrariis curantur", "abbr": "", "ru": "Противоположное лечится противоположным", "analogue": "Принцип аллопатрической (традиционной) медицины", "dict": ["contrárĭus, a, um", "противоположный;", "curo, āvi, ātum, āre лечить, заботиться"], "tr": "контрА́риа контрА́риис курА́нтур", "rules": []}, {"id": 40, "latin": "Córnu cópĭae", "plain": "Cornu copiae", "abbr": "", "ru": "Рог изобилия", "analogue": "", "dict": ["córnu, us m рог;", "cópĭa, ae f изобилие"], "tr": "кО́рну кО́пиэ", "rules": ["ae/oe → [э]"]}, {"id": 41, "latin": "Cum gráno sális", "plain": "Cum grano salis", "abbr": "", "ru": "С крупинкой соли", "analogue": "Остроумно; критически, с долей скептицизма", "dict": ["gránum, i n крупинка;", "sal, sális m соль;", "cum с (cum Abl.)"], "tr": "кум грА́но сА́лис", "rules": []}, {"id": 42, "latin": "Currícŭlum vítae (CV)", "plain": "Curriculum vitae", "abbr": "CV", "ru": "Путь жизни", "analogue": "Биография, резюме", "dict": ["currícŭlum, i n бег, путь;", "vita, ae f жизнь"], "tr": "куррИ́кулум вИ́тэ", "rules": ["ae/oe → [э]"]}, {"id": 43, "latin": "De gústĭbus non est disputā́ndum", "plain": "De gustibus non est disputandum", "abbr": "", "ru": "О вкусах не следует спорить", "analogue": "На вкус и цвет товарищей нет", "dict": ["gústus, us m вкус;", "disputo, āvi, ātum, āre спорить, обсуждать;", "sum, fuī, esse быть;", "de о, от (cum Abl.)"], "tr": "де гУ́стибус нон эст диспутА́ндум", "rules": []}, {"id": 44, "latin": "De língua stúlta vénĭunt incómmŏda múlta", "plain": "De lingua stulta veniunt incommoda multa", "abbr": "", "ru": "Из-за глупого языка бывает много неприятностей", "analogue": "Язык мой - враг мой", "dict": ["língua, ae f язык;", "stúltus, a, um глупый;", "incómmŏdum, i n неприятность; múltus, a, um многочисленный, многий;", "v𝑒́nĭo, v𝑒́ni, v𝑒́ntum, īre", "быть, прибывать;", "de о, от (cum Abl.)"], "tr": "де лИ́нгва стУ́льта вЕ́ниунт инкО́ммода мУ́льта", "rules": ["ngu + гл. → [нгв]", "l → мягкое [ль]"]}, {"id": 45, "latin": "De mórtŭis áut béne, áut níhil", "plain": "De mortuis aut bene, aut nihil", "abbr": "", "ru": "О мертвых или хорошо, или ничего", "analogue": "", "dict": ["mórtŭus, i m мертвец;", "de о, от (cum Abl.);", "aut или;", "béne хорошо;", "níhil (стяж. nīl) ничто, ничего;"], "tr": "де мО́ртуис А́ут бЕ́не, А́ут нИ́хиль", "rules": ["au → [ау]", "h → [г/х придых.]", "l → мягкое [ль]"]}, {"id": 46, "latin": "Déest remédĭi lócus, úbi, quae vítĭa fuḗrunt, móres fíunt", "plain": "Deest remedii locus, ubi, quae vitia fuerunt, mores fiunt", "abbr": "", "ru": "Нет места лекарствам там, где то, что считалось пороком, становится обычаем", "analogue": "", "dict": ["Desum, fuī, -, esse недоставать, не хватать;", "quis, qua (quae), quid некто,", "нечто;", "remédĭum, i n лекарство;", "lócus, i m место;", "vítĭum, i n порок;", "mos, móris m обычай;", "sum, fuī, esse быть,считать;"], "tr": "дЕ́эст ремЕ́дии лО́кус, У́би, квэ вИ́циа фуЭ́рунт, мО́рес фИ́унт", "rules": ["ti + гл. → [ци]", "ae/oe → [э]", "qu → [кв]"]}, {"id": 47, "latin": "Déus ex máchĭna", "plain": "Deus ex machina", "abbr": "", "ru": "Бог из машины", "analogue": "Рояль в кустах (неожиданное решение проблемы)", "dict": ["déŭs, i m бог;", "máchĭna, ae f машина;", "ex из, от (cum Abl.)"], "tr": "дЕ́ус экс мА́хина", "rules": ["ch → [х]", "x → [кс]"]}, {"id": 48, "latin": "Diagnṓsis bóna – curátĭo bóna", "plain": "Diagnosis bona – curatio bona", "abbr": "", "ru": "Хороший диагноз - хорошее лечение", "analogue": "", "dict": ["diagnṓsis, is f диагноз;", "curátĭo, onis f лечение;", "bónus, a, um хороший"], "tr": "диагнО́зис бО́на — курА́цио бО́на", "rules": ["ti + гл. → [ци]", "s между гл. → [з]"]}, {"id": 49, "latin": "Díes díem dócet", "plain": "Dies diem docet", "abbr": "", "ru": "День учит день", "analogue": "Утро вечера мудренее", "dict": ["díes, ei m день;", "d𝑜́ceo, docu𝚤,̅ d𝑜́ctum,𝑒̅re-", "учить"], "tr": "дИ́эс дИ́эм дО́цет", "rules": ["c + e/i/ae → [ц]"]}, {"id": 50, "latin": "Díes natā́lis", "plain": "Dies natalis", "abbr": "", "ru": "День рождения", "analogue": "", "dict": ["díes, ei m день;", "natā́lis, e относящийся к рождению"], "tr": "дИ́эс натА́лис", "rules": []}, {"id": 51, "latin": "Divī́num ópus est sedā́re dolṓrem", "plain": "Divinum opus est sedare dolorem", "abbr": "", "ru": "божественное дело – успокаивать боль", "analogue": "", "dict": ["divī́nus , a, um божественный;", "opus, eris n дело;", "sum, fui, esse, быть, существовать;", "sedo, āvi, ātum, āre сдерживать, успокаивать;", "dolor, ōris m боль"], "tr": "дивИ́нум О́пус эст седА́ре долО́рем", "rules": []}, {"id": 52, "latin": "Díxi et ánĭmam levā́vi", "plain": "Dixi et animam levavi", "abbr": "", "ru": "сказал и облегчил душу", "analogue": "", "dict": ["dīco, dīxi, dictum, ere говорить, сказать, произносить;", "levo, āvi, ātum, āre облегчать, ослаблять;", "anima, ae f душа"], "tr": "дИ́кси эт А́нимам левА́ви", "rules": ["x → [кс]"]}, {"id": 53, "latin": "Dóctor honṓris cáusa", "plain": "Doctor honoris causa", "abbr": "", "ru": "доктор ради почёта", "analogue": "почетный доктор (наук)", "dict": ["doctor, ōris m учитель;", "honor,  ōris m почет;", "cáusa (cum Gen.) по причине, для, ради, из-за"], "tr": "дО́ктор хонО́рис кА́уза", "rules": ["au → [ау]", "s между гл. → [з]", "h → [г/х придых.]"]}, {"id": 54, "latin": "Doctrī́na est frúctus dúlcis radī́cis amā́rae", "plain": "Doctrina est fructus dulcis radicis amarae", "abbr": "", "ru": "учение есть сладкий плод горького корня", "analogue": "корень учения горек, но плоды его сладки", "dict": ["doctrī́na , ae f учение;", "fructus, us m плод, результат;", "dulcis, e сладкий, приятный;", "radix, īcis f корень, происхождение;", "amā́rus , a, um горький, тяжёлый"], "tr": "доктрИ́на эст фрУ́ктус дУ́льцис радИ́цис амА́рэ", "rules": ["c + e/i/ae → [ц]", "ae/oe → [э]", "l → мягкое [ль]"]}, {"id": 55, "latin": "Doctrī́na múltĭplex, vérĭtas úna", "plain": "Doctrina multiplex, veritas una", "abbr": "", "ru": "учений много - истина одна", "analogue": "", "dict": ["doctrī́na , ae f учение;", "múltĭplex , icis многочисленный;", "vérĭtas  ātis f истина;", "unus, a, um единый"], "tr": "доктрИ́на мУ́льтиплекс, вЕ́ритас У́на", "rules": ["x → [кс]", "l → мягкое [ль]"]}, {"id": 56, "latin": "Dúra lex, sed lex", "plain": "Dura lex, sed lex", "abbr": "", "ru": "закон суров, но это закон", "analogue": "", "dict": ["lex, legis f закон;", "durus, a, um суровый, жестокий"], "tr": "дУ́ра лекс, сед лекс", "rules": ["x → [кс]"]}, {"id": 57, "latin": "Dúra necéssĭtas", "plain": "Dura necessitas", "abbr": "", "ru": "жестокая необходимость", "analogue": "", "dict": ["necéssĭtas, ātis f необходимость;", "durus, a, um суровый, жестокий"], "tr": "дУ́ра нецЕ́сситас", "rules": ["c + e/i/ae → [ц]"]}, {"id": 58, "latin": "Elephántum ex músca fácis", "plain": "Elephantum ex musca facis", "abbr": "", "ru": "делаешь из мухи слона", "analogue": "", "dict": ["elephа́ntum , i m слон;", "musca, ae f муха;", "facio, feci, factum, ere делать;", "ex из, от (cum Abl.)"], "tr": "элефА́нтум экс мУ́ска фА́цис", "rules": ["c + e/i/ae → [ц]", "ph → [ф]", "x → [кс]"]}, {"id": 59, "latin": "Errā́re humā́num est", "plain": "Errare humanum est", "abbr": "", "ru": "человеку свойственно ошибаться", "analogue": "", "dict": ["erro, āvi, ātum, āre заблуждаться, ошибаться;", "humā́nus, a um человеческий;", "sum, fuī, esse принадлежать, быть присущим, свойственным"], "tr": "эррА́ре хумА́нум эст", "rules": ["h → [г/х придых.]"]}, {"id": 60, "latin": "Et cétĕra (etc.)", "plain": "Et cetera", "abbr": "etc.", "ru": "и так далее", "analogue": "", "dict": ["cétĕrus, a, um прочий"], "tr": "эт цЕ́тера", "rules": ["c + e/i/ae → [ц]"]}, {"id": 61, "latin": "Ex ánĭmo", "plain": "Ex animo", "abbr": "", "ru": "от души", "analogue": "", "dict": ["ánĭmus, i m душа;", "ex из, от (cum Abl.)"], "tr": "экс А́нимо", "rules": ["x → [кс]"]}, {"id": 62, "latin": "Ex líbris", "plain": "Ex libris", "abbr": "", "ru": "из книг", "analogue": "", "dict": ["liber, bri m книга;", "ex из, от (cum Abl.)"], "tr": "экс лИ́брис", "rules": ["x → [кс]"]}, {"id": 63, "latin": "Ex níhĭlo níhil fit", "plain": "Ex nihilo nihil fit", "abbr": "", "ru": "из ничего не происходит ничего", "analogue": "", "dict": ["níhĭlum (стяж. nīlum), ī n [nihil] ничто;", "nihil (стяж. nīl) n ничто, ничего;", "fīo, factus sum, fíĕri [pass. к facio] случаться, происходить, совершаться, бывать;", "ex из, от (cum Abl.)"], "tr": "экс нИ́хило нИ́хиль фит", "rules": ["h → [г/х придых.]", "x → [кс]", "l → мягкое [ль]"]}, {"id": 64, "latin": "Ex témpŏre", "plain": "Ex tempore", "abbr": "", "ru": "в то время", "analogue": "", "dict": ["témpus, ōris n время;", "ex из, от, для определения времени (cum Abl.)"], "tr": "экс тЕ́мпоре", "rules": ["x → [кс]"]}, {"id": 65, "latin": "Exémpli cáusa (e.c.)", "plain": "Exempli causa", "abbr": "e.c.", "ru": "ради (для) примера", "analogue": "например", "dict": ["Cа́usa (cum Gen.) по причине, для, ради, из-за;", "exémplum, i n пример"], "tr": "эксЕ́мпли кА́уза", "rules": ["au → [ау]", "s между гл. → [з]", "x → [кс]"]}, {"id": 66, "latin": "Exémpli grátĭa (e.g.)", "plain": "Exempli gratia", "abbr": "e.g.", "ru": "ради (для) примера", "analogue": "например", "dict": ["grа́tĭa ради, для (cum Gen.)", "exémplum, i n пример"], "tr": "эксЕ́мпли грА́циа", "rules": ["ti + гл. → [ци]", "x → [кс]"]}, {"id": 67, "latin": "Éxĭtus letā́lis", "plain": "Exitus letalis", "abbr": "", "ru": "летальный исход", "analogue": "", "dict": ["éxĭtus, us m исход;", "letā́lis , e летальный"], "tr": "Э́кситус летА́лис", "rules": ["x → [кс]"]}, {"id": 68, "latin": "Fac símĭle", "plain": "Fac simile", "abbr": "", "ru": "делай подобное", "analogue": "", "dict": ["fácĭo, feci, factum, ere делать;", "símĭlis, e похожий, подобный, сходный"], "tr": "фак сИ́миле", "rules": []}, {"id": 69, "latin": "Fácĭes Hippocrátĭca", "plain": "Facies Hippocratica", "abbr": "", "ru": "Гиппократтово лицо", "analogue": "лик умирающего", "dict": ["fа́cĭes , ēi  f лицо;", "Hippocrа́tĭcus, a, um Гиппократово"], "tr": "фА́циэс гиппокрА́тика", "rules": ["c + e/i/ae → [ц]", "h → [г/х придых.]"]}, {"id": 70, "latin": "Félix, qui, quod ámat, deféndere fórtĭter áudet", "plain": "Felix, qui, quod amat, defendere fortiter audet", "abbr": "", "ru": "счастлив тот, кто смело берет под свою защиту то, что любит", "analogue": "", "dict": ["felix, īcis счастливый;", "amo, āvi, ātum, āre любить;", "deféndo, fendi, fénsum, ere защищать, оборонять;", "audeo, ausus sum, ēre  отваживаться, дерзать, осмеливаться, сметь, решаться;", "quis, qua (quae), quid некто,", "нечто"], "tr": "фЕ́ликс, кви, квод А́мат, дефЕ́ндере фО́ртитер А́удет", "rules": ["au → [ау]", "qu → [кв]", "x → [кс]"]}, {"id": 71, "latin": "Fínis corṓnat ópus", "plain": "Finis coronat opus", "abbr": "", "ru": "конец венчает дело", "analogue": "конец – делу венец", "dict": ["finis, is m конец;", "corṓno, āvi, ātum, āre увенчивать;", "opus, eris n дело"], "tr": "фИ́нис корО́нат О́пус", "rules": []}, {"id": 72, "latin": "Fólĭo vérso (f.v.)", "plain": "Folio verso", "abbr": "f.v.", "ru": "на обороте листа", "analogue": "", "dict": ["fólĭum, i n листок;", "verto, vertī, versum, ere поворачивать"], "tr": "фО́лио вЕ́рсо", "rules": []}, {"id": 73, "latin": "Gravíssĭmum est impérĭum consuetúdĭnis", "plain": "Gravissimum est imperium consuetudinis", "abbr": "", "ru": "власть привычки очень тяжела", "analogue": "горбатого только могила исправит", "dict": ["gravíssĭmus, a, um наитяжелейший;", "sum,  fui, esse быть, существовать;", "impérĭum, i  n власть;", "consuetū́do, inis f привычка"], "tr": "гравИ́ссимум эст импЕ́риум консвэтУ́динис", "rules": ["su + гл. → [св]"]}, {"id": 74, "latin": "Gútta cávat lápĭdem non vi, sed sáepe cadéndo", "plain": "Gutta cavat lapidem non vi, sed saepe cadendo", "abbr": "", "ru": "капля долбит камень не силой, а частым падением", "analogue": "вода камень точит", "dict": ["gutta, ae f капля;", "cavo, āvi, ātum, āre выдалбливать", "lapis, idis m камень;", "vis, is f сила;", "sаepe часто, многократно;", "cado, cécĭdi, casū́rus, ere падать"], "tr": "гУ́тта кА́ват лА́пидем нон ви, сед сЭ́пе кадЕ́ндо", "rules": ["ae/oe → [э]"]}, {"id": 75, "latin": "Hábent súa fáta libélli", "plain": "Habent sua fata libelli", "abbr": "", "ru": "книги имеют свою судьбу", "analogue": "", "dict": ["hа́bĕo, ui, itum, ēre иметь;", "liber, bri m книга;", "fatum, i n судьба"], "tr": "хА́бент сУ́а фА́та либЕ́лли", "rules": ["h → [г/х придых.]"]}, {"id": 76, "latin": "Hómo natū́rae miníster et intérpres", "plain": "Homo naturae minister et interpres", "abbr": "", "ru": "Человек — служитель и истолкователь природы", "analogue": "", "dict": ["hómo, hómĭnis m человек;", "natū́ra, ae f природа; характер, натура;", "miníster, trī m слуга, служитель;", "intérpres, etis m, f толкователь, объяснитель"], "tr": "хО́мо натУ́рэ минИ́стер эт интЕ́рпрес", "rules": ["ae/oe → [э]", "h → [г/х придых.]"]}, {"id": 77, "latin": "Hómo propṓnit, sed déus dispṓnit", "plain": "Homo proponit, sed deus disponit", "abbr": "", "ru": "Человек предполагает, а Бог располагает", "analogue": "Восходит к Фоме Кемпийскому, источником для которого послужила Библия, Притчи Соломоновы. \"Сердце человека располагает его путь, но от Господа зависит направить стопы его\"", "dict": ["hómo, hómĭnis m человек;", "propṓno, pósŭī, pósĭtum, ere представлять, воображать;", "déus, déi m бог;", "dispṓno, pósŭī, pósĭtum, ere располагать, размещать"], "tr": "хО́мо пропО́нит, сед дЕ́ус диспО́нит", "rules": ["h → [г/х придых.]"]}, {"id": 78, "latin": "Hómo sápĭens", "plain": "Homo sapiens", "abbr": "", "ru": "Человек разумный", "analogue": "", "dict": ["hómo, hómĭnis m человек;", "sápĭеns, éntis мудрый, разумный"], "tr": "хО́мо сА́пиэнс", "rules": ["h → [г/х придых.]"]}, {"id": 79, "latin": "Hómo sum et humā́ni níhil a me aliḗnum púto", "plain": "Homo sum et humani nihil a me alienum puto", "abbr": "", "ru": "Я человек и считаю, что ничто человеческое мне не чуждо", "analogue": "", "dict": ["hómo, hómĭnis m человек;", "sum fuī, -, ésse быть, существовать;", "humā́nus, a, um человеческий, свойственный человеку;", "aliḗnus, a, um чужой;", "púto, putā́vī, putā́tum, āre размышлять, считать, думать;", "níhil (nil) ничто, ничего"], "tr": "хО́мо сум эт хумА́ни нИ́хиль а ме алиЭ́нум пУ́то", "rules": ["h → [г/х придых.]", "l → мягкое [ль]"]}, {"id": 80, "latin": "Honṓris cáusa (h.c.)", "plain": "Honoris causa", "abbr": "h.c.", "ru": "За заслуги; ради почёта", "analogue": "", "dict": ["Hónor, ṓris m честь, уважение;", "cáusa, ae f причина, повод"], "tr": "хонО́рис кА́уза", "rules": ["au → [ау]", "s между гл. → [з]", "h → [г/х придых.]"]}, {"id": 81, "latin": "Hygiḗna est amī́ca valetúdĭnis", "plain": "Hygiena est amica valetudinis", "abbr": "", "ru": "Гигиена – подруга здоровья", "analogue": "Чистота - залог здоровья", "dict": ["hygiḗna, ae f гигиена;", "sum, fui, -, esse быть, существовать;", "amī́ca, ae f приятельница, подруга;", "valеtū́do, inis f состояние здоровья"], "tr": "гигиЭ́на эст амИ́ка валетУ́динис", "rules": ["h → [г/х придых.]"]}, {"id": 82, "latin": "Ibī́dem (ibid.)", "plain": "Ibidem", "abbr": "ibid.", "ru": "Там же (про источник)", "analogue": "", "dict": [], "tr": "ибИ́дем", "rules": []}, {"id": 83, "latin": "Id est (i.e.)", "plain": "Id est", "abbr": "i.e.", "ru": "То есть", "analogue": "", "dict": ["sum, fuī, esse быть"], "tr": "ид эст", "rules": []}, {"id": 84, "latin": "Ídem (id.)", "plain": "Idem", "abbr": "id.", "ru": "Такое же Тот же (про автора)", "analogue": "", "dict": [], "tr": "И́дем", "rules": []}, {"id": 85, "latin": "Ignorántĭa non est arguméntum", "plain": "Ignorantia non est argumentum", "abbr": "", "ru": "Незнание — это не доказательство", "analogue": "Незнание закона не освобождает от ответственности", "dict": ["ignorántĭa, ae f незнание, неведение;", "arguméntum, ī n доказательство"], "tr": "игнорА́нциа нон эст аргумЕ́нтум", "rules": ["ti + гл. → [ци]"]}, {"id": 86, "latin": "Imā́go ánĭmi vúltus est", "plain": "Imago animi vultus est", "abbr": "", "ru": "Лицо есть изображение души", "analogue": "Глаза - зеркало души", "dict": ["imā́go, imágĭnis f образ, изображение;", "vúltus, ūs m глаза;", "ánĭmus, ī m дух; характер; ум, разум, мысль;", "sum, fui, -,  ésse быть, существовать;"], "tr": "имА́го А́ними вУ́льтус эст", "rules": ["l → мягкое [ль]"]}, {"id": 87, "latin": "In fólĭo", "plain": "In folio", "abbr": "", "ru": "В листе; Фолиант (Формат издания, при котором размер страницы равен ½ бумажного листа)", "analogue": "", "dict": ["fólĭum, ī n лист;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "ин фО́лио", "rules": []}, {"id": 88, "latin": "In óptĭma fórma", "plain": "In optima forma", "abbr": "", "ru": "В наилучшей форме (лучшем виде)", "analogue": "", "dict": ["óptĭmus, a, um", "хороший, добрый;", "fórma, ae f форма, вид;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "ин О́птима фО́рма", "rules": []}, {"id": 89, "latin": "In sáltu úno dúos ápros cápĕre", "plain": "In saltu uno duos apros capere", "abbr": "", "ru": "В один прыжок поймать двух вепрей", "analogue": "Одним выстрелом убить двух зайцев", "dict": ["únus, a, um один;", "sáltus, us m скачок, прыжок; dúo, dúae, dúo два, две, два;", "áper, ápri m кабан, вепрь;", "cápĭo, cḗpī, cáptum, ere брать;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "ин сА́льту У́но дУ́ос А́прос кА́пере", "rules": ["l → мягкое [ль]"]}, {"id": 90, "latin": "In vestiméntis non est sapiéntĭa méntis", "plain": "In vestimentis non est sapientia mentis", "abbr": "", "ru": "Мудрость ума заключается не в одеждах.", "analogue": "Встречают по одежке, провожают по уму", "dict": ["vestiméntum, i n одежда, платье;", "sum, fui, -, ésse быть;", "sapiéntĭa, ae f мудрость;", "mens, méntis, f ум;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "ин вестимЕ́нтис нон эст сапиЭ́нциа мЕ́нтис", "rules": ["ti + гл. → [ци]"]}, {"id": 91, "latin": "In víno véritas", "plain": "In vino veritas", "abbr": "", "ru": "Истина в вине", "analogue": "", "dict": ["vínum, ī n вино;", "vérĭtas, ā́tis f истина, правда;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "ин вИ́но вЕ́ритас", "rules": []}, {"id": 92, "latin": "In vítro", "plain": "In vitro", "abbr": "", "ru": "В стекле (в пробирке)", "analogue": "", "dict": ["vı́trum ī n стекло;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "ин вИ́тро", "rules": []}, {"id": 93, "latin": "In vívo", "plain": "In vivo", "abbr": "", "ru": "[Эксперимент] в (на) живом организме", "analogue": "", "dict": ["vívum, ī n живое;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "ин вИ́во", "rules": []}, {"id": 94, "latin": "Ínter álĭa", "plain": "Inter alia", "abbr": "", "ru": "Между прочим", "analogue": "", "dict": ["álĭus, a, ud другой (из многих);", "inter между, среди (cum Acc.)"], "tr": "И́нтер А́лиа", "rules": []}, {"id": 95, "latin": "Ínvĭa est in medicī́na vía síne língua Latī́na", "plain": "Invia est in medicina via sine lingua Latina", "abbr": "", "ru": "Непроходим путь в медицине без латинского языка", "analogue": "", "dict": ["ínvĭus, a, um непроходимый;", "lı́ngua, ae f язык;", "sum, fui, -, ésse быть, существовать;", "medicī́na, ae f врачебная наука, медицина;", "vı́a, ae f дорога, путь;", "Latī́nus, a, um латинский;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "И́нвиа эст ин медицИ́на вИ́а сИ́не лИ́нгва латИ́на", "rules": ["c + e/i/ae → [ц]", "ngu + гл. → [нгв]"]}, {"id": 96, "latin": "Jácta álĕa est", "plain": "Jacta alea est", "abbr": "", "ru": "Жребий брошен", "analogue": "Мосты сожжены", "dict": ["jácĭo, jécī, jáctum, ere бросать;", "álĕa, ae f жребий, игральная кость;", "sum, fui, -, ésse быть, существовать;"], "tr": "Я́кта А́леа эст", "rules": ["j → [й]"]}, {"id": 97, "latin": "Jus géntĭum", "plain": "Jus gentium", "abbr": "", "ru": "1.Право народов 2.Международное право", "analogue": "", "dict": ["géns, géntis f род, племя, народ;", "jus, júris n право, закон"], "tr": "юс гЕ́нциум", "rules": ["ti + гл. → [ци]", "j → [й]"]}, {"id": 98, "latin": "Lábor est étĭam ípse volúptas", "plain": "Labor est etiam ipse voluptas", "abbr": "", "ru": "Труд уже сам по себе — наслаждение", "analogue": "", "dict": ["lábor, ōris m работа, труд; трудность;", "sum, fui, -, ésse быть, существовать;", "ípse a, um сам;", "volúptas, ātis f удовольствие, наслаждение"], "tr": "лА́бор эст Э́циам И́псе волУ́птас", "rules": ["ti + гл. → [ци]"]}, {"id": 99, "latin": "Lápsus línguae", "plain": "Lapsus linguae", "abbr": "", "ru": "Ошибка языка (Оговорка)", "analogue": "", "dict": ["lápsus, us m ошибка, ложный шаг;", "lı́ngua, ae f язык"], "tr": "лА́псус лИ́нгвэ", "rules": ["ae/oe → [э]", "ngu + гл. → [нгв]"]}, {"id": 100, "latin": "Lápsus memórĭae", "plain": "Lapsus memoriae", "abbr": "", "ru": "Ошибка памяти", "analogue": "", "dict": ["lápsus, us m ошибка, ложный шаг;", "memórĭa, ae f память, способность запоминания"], "tr": "лА́псус мемО́риэ", "rules": ["ae/oe → [э]"]}];
+
+    const STORAGE_KEY = 'latin_aphorisms_100_v1';
+    const DEFAULT_STATE = {
+      status: {},   // id -> 'mastered' | 'review'
+      starred: {},  // id -> true
+      streak: 0,
+      laVoiceMode: 'auto',
+      showStress: true
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_STATE };
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_STATE,
+          ...parsed,
+          status: parsed.status || {},
+          starred: parsed.starred || {}
+        };
+      } catch (e) {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          status: app.status,
+          starred: app.starred,
+          streak: app.streak,
+          laVoiceMode: app.laVoiceMode,
+          showStress: app.showStress
+        }));
+      } catch (e) {}
+    }
+
+    const saved = loadState();
+    const app = {
+      tab: 'learn',         // DEFAULT: Study/Learn mode first!
+      range: '1-20',        // Start with a manageable first block (1-20) or all? Let's start with 'all' so all 100 are visible immediately, or '1-20'? 'all' with easy 1-click blocks!
+      shuffle: true,
+      deck: [],
+      examIdx: 0,
+      examRevealed: false,
+      promptMode: 'both',
+      timerSec: 0,
+      timerHandle: null,
+
+      practiceMode: 'cards', // 'cards' | 'tiles' | 'type'
+      cardIdx: 0,
+      cardFlipped: false,
+      cardDir: 'rula',
+
+      builderIdx: 0,
+      builderSelected: [],
+      builderBank: [],
+
+      status: saved.status,
+      starred: saved.starred,
+      streak: saved.streak,
+      laVoiceMode: saved.laVoiceMode,
+      showStress: saved.showStress,
+      voices: []
+    };
+    app.range = 'all';
+
+    const RANGE_LABELS = {
+      'all': 'Все 100',
+      '1-20': 'Блок 1–20',
+      '21-40': 'Блок 21–40',
+      '41-60': 'Блок 41–60',
+      '61-80': 'Блок 61–80',
+      '81-100': 'Блок 81–100',
+      'unmastered': 'Невыученные',
+      'starred': 'Трудные ★'
+    };
+
+    // --- Speech Synthesis (Latin ONLY) ---
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      app.voices = window.speechSynthesis.getVoices() || [];
+      updateVoiceNote();
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function pickVoice(langPrefix) {
+      if (!app.voices.length) return null;
+      return app.voices.find(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix)) || null;
+    }
+
+    function updateVoiceNote() {
+      const el = document.getElementById('voice-status-note');
+      if (!el) return;
+      if (!('speechSynthesis' in window)) {
+        el.textContent = 'Браузер не поддерживает озвучку — ориентируйся на транскрипцию.';
+        return;
+      }
+      const parts = [];
+      if (pickVoice('de')) parts.push('DE');
+      if (pickVoice('ru')) parts.push('RU');
+      if (pickVoice('it')) parts.push('IT');
+      el.textContent = parts.length
+        ? 'Доступные голоса в системе: ' + parts.join(', ') + '.'
+        : 'Голоса подгружаются браузером.';
+    }
+
+    function speakText(text, lang, rate) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Озвучка недоступна в этом браузере');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang;
+        u.rate = rate;
+        const v = pickVoice(lang.slice(0, 2).toLowerCase());
+        if (v) u.voice = v;
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        showToast('Не удалось воспроизвести звук');
+      }
+    }
+
+    function speakLatin(item, slow = false) {
+      const mode = app.laVoiceMode;
+      const hasDe = !!pickVoice('de');
+      const rate = slow ? 0.65 : 0.92;
+      const ruPhonetic = item.tr.replace(/\u0301/g, '').toLowerCase();
+
+      if (mode === 'ru-tr') speakText(ruPhonetic, 'ru-RU', rate);
+      else if (mode === 'de') speakText(item.plain, 'de-DE', rate);
+      else if (mode === 'it') speakText(item.plain, 'it-IT', rate);
+      else {
+        if (hasDe) speakText(item.plain, 'de-DE', rate);
+        else speakText(ruPhonetic, 'ru-RU', rate);
+      }
+    }
+
+    // --- Helpers ---
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      clearTimeout(t._to);
+      t._to = setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatTranscription(tr) {
+      return escapeHtml(tr).replace(/([АЕЁИОУЫЭЮЯ]\u0301)/g, '<span class="stressed-vowel">$1</span>');
+    }
+
+    function getLatinDisplay(item) {
+      if (app.showStress) return item.latin;
+      return item.abbr ? `${item.plain} (${item.abbr})` : item.plain;
+    }
+
+    function firstLettersHint(plain) {
+      return plain.split(/\s+/).map(w => {
+        const m = w.match(/^([^A-Za-z]*)([A-Za-z])([A-Za-z]*)([^A-Za-z]*)$/);
+        if (!m) return w;
+        const [, pre, first, rest, post] = m;
+        if (!rest) return pre + first + post;
+        return pre + first + '•'.repeat(Math.min(rest.length, 4)) + post;
+      }).join(' ');
+    }
+
+    function normalizeLatin(str) {
+      return str
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[.,;:!?–—\-()=]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // --- Deck & Filters ---
+    function filterByRange(list, rangeKey) {
+      if (rangeKey === '1-20') return list.filter(x => x.id >= 1 && x.id <= 20);
+      if (rangeKey === '21-40') return list.filter(x => x.id >= 21 && x.id <= 40);
+      if (rangeKey === '41-60') return list.filter(x => x.id >= 41 && x.id <= 60);
+      if (rangeKey === '61-80') return list.filter(x => x.id >= 61 && x.id <= 80);
+      if (rangeKey === '81-100') return list.filter(x => x.id >= 81 && x.id <= 100);
+      if (rangeKey === 'unmastered') return list.filter(x => app.status[x.id] !== 'mastered');
+      if (rangeKey === 'starred') return list.filter(x => !!app.starred[x.id]);
+      return list.slice();
+    }
+
+    function applyRange(newRange, notify = true) {
+      app.range = newRange;
+      document.querySelectorAll('#range-pills .seg-btn').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.range === app.range);
+      });
+      updateStats();
+      rebuildDeck();
+      if (notify) {
+        const label = RANGE_LABELS[app.range] || app.range;
+        showToast(`${label}: ${app.deck.length} шт.`);
+      }
+    }
+
+    function rebuildDeck() {
+      const filtered = filterByRange(APHORISMS, app.range);
+      app.deck = (app.tab === 'learn' || !app.shuffle) ? filtered : shuffleArray(filtered);
+      app.examIdx = 0;
+      app.examRevealed = false;
+      app.cardIdx = 0;
+      app.cardFlipped = false;
+      app.builderIdx = 0;
+      document.getElementById('deck-count').textContent = filtered.length + ' фраз';
+      renderCurrentTab();
+    }
+
+    function updateStats() {
+      let mastered = 0, review = 0;
+      for (const it of APHORISMS) {
+        if (app.status[it.id] === 'mastered') mastered++;
+        else if (app.status[it.id] === 'review') review++;
+      }
+      document.getElementById('stat-mastered').textContent = mastered;
+      document.getElementById('stat-streak').textContent = app.streak;
+      document.getElementById('bar-mastered').style.width = mastered + '%';
+      document.getElementById('bar-review').style.width = review + '%';
+
+      const blocks = [
+        { key: '1-20', label: '1–20', a: 1, b: 20 },
+        { key: '21-40', label: '21–40', a: 21, b: 40 },
+        { key: '41-60', label: '41–60', a: 41, b: 60 },
+        { key: '61-80', label: '61–80', a: 61, b: 80 },
+        { key: '81-100', label: '81–100', a: 81, b: 100 }
+      ];
+      const container = document.getElementById('block-bars');
+      container.innerHTML = blocks.map(bl => {
+        let m = 0;
+        for (let i = bl.a; i <= bl.b; i++) if (app.status[i] === 'mastered') m++;
+        const pct = Math.round((m / 20) * 100);
+        const active = app.range === bl.key;
+        return `
+          <button type="button" data-block-click="${bl.key}" class="p-2 rounded-xl border text-left transition ${
+            active
+              ? 'border-[#8B2635] bg-[#FDF2F3] ring-1 ring-[#8B2635]/30'
+              : 'border-[#EDE8DF] bg-[#FAF8F5] hover:bg-[#F2EDE4]'
+          }">
+            <div class="flex items-center justify-between gap-1 text-xs leading-tight whitespace-nowrap">
+              <span class="font-bold ${active ? 'text-[#8B2635]' : 'text-[#1E2430]'}">${bl.label}</span>
+              <span class="text-[11px] text-[#5F6878]">${m}/20</span>
+            </div>
+            <div class="mt-1.5 h-1.5 bg-[#E6E0D6] rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-600 transition-all" style="width:${pct}%"></div>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function setStatusBadge(el, id) {
+      const st = app.status[id];
+      if (st === 'mastered') {
+        el.textContent = 'Выучено';
+        el.className = 'px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+      } else if (st === 'review') {
+        el.textContent = 'Повторить';
+        el.className = 'px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200';
+      } else {
+        el.className = 'hidden';
+      }
+    }
+
+    function renderRulePills(container, rules) {
+      if (!rules || !rules.length) {
+        container.innerHTML = '<span class="px-2.5 py-1 rounded-lg bg-[#FAF8F5] border border-[#E6E0D6] text-[11px] text-[#5F6878]">Читается ровно по буквам</span>';
+        return;
+      }
+      container.innerHTML = rules.map(r =>
+        `<span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-medium text-amber-900">${escapeHtml(r)}</span>`
+      ).join('');
+    }
+
+    // --- TAB 1: LEARN (УЧИТЬ) ---
+    function renderLearn() {
+      const q = document.getElementById('learn-search').value.trim().toLowerCase();
+      const hideLatin = document.getElementById('learn-hide-latin').checked;
+
+      const base = filterByRange(APHORISMS, app.range);
+      const filtered = base.filter(it => {
+        if (!q) return true;
+        return String(it.id) === q ||
+          it.plain.toLowerCase().includes(q) ||
+          it.ru.toLowerCase().includes(q) ||
+          it.analogue.toLowerCase().includes(q) ||
+          it.tr.toLowerCase().includes(q) ||
+          it.dict.join(' ').toLowerCase().includes(q);
+      });
+
+      const container = document.getElementById('learn-container');
+      if (!filtered.length) {
+        container.innerHTML = '<div class="bg-white border border-[#E6E0D6] rounded-2xl p-8 text-center text-sm text-[#5F6878]">В этом фильтре пока пусто. Выбери другой блок выше.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(it => {
+        const st = app.status[it.id];
+        const star = !!app.starred[it.id];
+        const mastered = st === 'mastered';
+
+        return `
+          <article class="bg-white border ${mastered ? 'border-emerald-200' : 'border-[#E6E0D6]'} rounded-2xl p-4 shadow-2xs">
+            <!-- Top line: number + actions -->
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-[#FDF2F3] text-[#8B2635] text-xs font-bold">#${it.id}</span>
+                ${it.abbr ? `<span class="px-1.5 py-0.5 rounded bg-[#FAF8F5] border border-[#E6E0D6] text-[11px] font-mono text-[#5F6878]">${escapeHtml(it.abbr)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-learn-speak="${it.id}" title="Послушать латынь"
+                  class="px-2.5 py-1.5 rounded-lg bg-[#1E2430] hover:bg-[#2F3747] text-white text-xs font-medium transition">🔊</button>
+                <button type="button" data-learn-slow="${it.id}" title="Медленно"
+                  class="px-2 py-1.5 rounded-lg bg-[#FAF8F5] hover:bg-[#F0EBE2] border border-[#E6E0D6] text-xs transition">🐢</button>
+                <button type="button" data-learn-star="${it.id}" title="В трудные"
+                  class="px-2.5 py-1.5 rounded-lg border text-xs transition ${star ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-[#E6E0D6] bg-white text-[#5F6878]'}">${star ? '★' : '☆'}</button>
+                <button type="button" data-learn-done="${it.id}"
+                  class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition ${
+                    mastered
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-[#FAF8F5] hover:bg-emerald-50 text-[#1E2430] border-[#E6E0D6]'
+                  }">${mastered ? '✓ Выучил' : 'Выучил'}</button>
+              </div>
+            </div>
+
+            <!-- Russian meaning (what the professor says) -->
+            <div class="text-base sm:text-lg font-bold text-[#1E2430] leading-snug">${escapeHtml(it.ru)}</div>
+            ${it.analogue ? `<div class="text-xs sm:text-sm text-[#5F6878] italic mt-0.5">Аналог: ${escapeHtml(it.analogue)}</div>` : ''}
+
+            <!-- Latin + Transcription block -->
+            <div class="mt-2.5 p-3 rounded-xl bg-[#FAF8F5] border border-[#EDE8DF] ${hideLatin ? 'blur-sm hover:blur-none transition cursor-pointer select-none' : ''}" title="${hideLatin ? 'Нажми или наведи, чтобы увидеть латынь' : ''}">
+              <div class="font-latin text-xl sm:text-2xl font-semibold text-[#1E2430] leading-snug">${escapeHtml(getLatinDisplay(it))}</div>
+              <div class="mt-1 text-sm text-[#5F6878] font-medium">[${formatTranscription(it.tr)}]</div>
+              ${it.rules.length ? `
+                <div class="mt-2 flex flex-wrap gap-1">
+                  ${it.rules.map(r => `<span class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-[11px] font-medium text-amber-900">${escapeHtml(r)}</span>`).join('')}
+                </div>` : ''}
+            </div>
+
+            ${it.dict.length ? `
+              <details class="mt-2.5">
+                <summary class="text-xs font-medium text-[#5F6878] cursor-pointer hover:text-[#1E2430] select-none">Словарный разбор</summary>
+                <ul class="mt-1.5 text-xs text-[#1E2430] space-y-0.5 pl-1">
+                  ${it.dict.map(line => `<li>• ${escapeHtml(line)}</li>`).join('')}
+                </ul>
+              </details>` : ''}
+          </article>`;
+      }).join('');
+    }
+
+    // --- Timer for Oral Exam ---
+    function stopExamTimer() {
+      if (app.timerHandle) {
+        clearInterval(app.timerHandle);
+        app.timerHandle = null;
+      }
+      document.getElementById('exam-timer-track').classList.add('hidden');
+      document.getElementById('exam-timer-text').classList.add('hidden');
+    }
+
+    function startExamTimer() {
+      stopExamTimer();
+      if (!app.timerSec || app.examRevealed) return;
+      const track = document.getElementById('exam-timer-track');
+      const bar = document.getElementById('exam-timer-bar');
+      const txt = document.getElementById('exam-timer-text');
+      track.classList.remove('hidden');
+      txt.classList.remove('hidden');
+
+      const totalMs = app.timerSec * 1000;
+      const start = Date.now();
+      bar.style.width = '100%';
+      txt.textContent = app.timerSec + 'с';
+
+      app.timerHandle = setInterval(() => {
+        const elapsed = Date.now() - start;
+        const left = Math.max(0, totalMs - elapsed);
+        bar.style.width = ((left / totalMs) * 100) + '%';
+        txt.textContent = Math.ceil(left / 1000) + 'с';
+        if (left <= 0) {
+          stopExamTimer();
+          revealExamAnswer();
+        }
+      }, 100);
+    }
+
+    // --- TAB 2: EXAM ---
+    function renderExam() {
+      stopExamTimer();
+      const wrap = document.getElementById('exam-card-wrap');
+      const empty = document.getElementById('exam-empty');
+
+      if (!app.deck.length) {
+        wrap.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      if (app.examIdx >= app.deck.length) app.examIdx = 0;
+      const item = app.deck[app.examIdx];
+      app.examRevealed = false;
+
+      document.getElementById('exam-num').textContent = '#' + item.id;
+      document.getElementById('exam-pos').textContent = `${app.examIdx + 1} из ${app.deck.length}`;
+      setStatusBadge(document.getElementById('exam-status-badge'), item.id);
+
+      const starBtn = document.getElementById('exam-star');
+      const isStar = !!app.starred[item.id];
+      starBtn.textContent = isStar ? '★' : '☆';
+      starBtn.className = isStar
+        ? 'px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 font-medium transition'
+        : 'px-2.5 py-1 rounded-lg border border-[#E6E0D6] bg-white font-medium hover:bg-[#FAF8F5] transition';
+
+      const ruEl = document.getElementById('exam-ru');
+      const anaEl = document.getElementById('exam-analogue');
+      if (app.promptMode === 'analogue' && item.analogue) {
+        ruEl.textContent = item.analogue;
+        anaEl.classList.add('hidden');
+      } else if (app.promptMode === 'ru') {
+        ruEl.textContent = item.ru;
+        anaEl.classList.add('hidden');
+      } else {
+        ruEl.textContent = item.ru;
+        if (item.analogue) {
+          anaEl.textContent = 'Аналог: ' + item.analogue;
+          anaEl.classList.remove('hidden');
+        } else {
+          anaEl.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('exam-hints-box').classList.add('hidden');
+      document.getElementById('exam-hint-letters-out').classList.add('hidden');
+      document.getElementById('exam-hint-dict-out').classList.add('hidden');
+      document.getElementById('exam-reveal-wrap').classList.remove('hidden');
+      document.getElementById('exam-answer-wrap').classList.add('hidden');
+
+      if (app.timerSec > 0) startExamTimer();
+    }
+
+    function revealExamAnswer() {
+      if (!app.deck.length || app.examRevealed) return;
+      stopExamTimer();
+      app.examRevealed = true;
+      const item = app.deck[app.examIdx];
+
+      document.getElementById('exam-reveal-wrap').classList.add('hidden');
+      document.getElementById('exam-answer-wrap').classList.remove('hidden');
+
+      document.getElementById('exam-latin').textContent = getLatinDisplay(item);
+      const abbrEl = document.getElementById('exam-abbr');
+      if (item.abbr) {
+        abbrEl.textContent = item.abbr;
+        abbrEl.classList.remove('hidden');
+      } else {
+        abbrEl.classList.add('hidden');
+      }
+
+      document.getElementById('exam-tr').innerHTML = '[' + formatTranscription(item.tr) + ']';
+      renderRulePills(document.getElementById('exam-rules'), item.rules);
+
+      document.getElementById('exam-dict').innerHTML = item.dict.length
+        ? item.dict.map(line => `<li>• ${escapeHtml(line)}</li>`).join('')
+        : '<li class="text-[#5F6878]">Словарные формы не указаны</li>';
+    }
+
+    function rateExam(rating) {
+      if (!app.deck.length) return;
+      const item = app.deck[app.examIdx];
+      if (rating === 'again') {
+        app.status[item.id] = 'review';
+        app.streak = 0;
+        const insertAt = Math.min(app.deck.length, app.examIdx + 4);
+        app.deck.splice(insertAt, 0, item);
+        showToast('Вернётся через пару карточек');
+      } else if (rating === 'hard') {
+        app.status[item.id] = 'review';
+        app.streak = 0;
+      } else if (rating === 'good') {
+        app.status[item.id] = 'mastered';
+        app.streak++;
+      }
+      saveState();
+      updateStats();
+      app.examIdx++;
+      if (app.examIdx >= app.deck.length) {
+        showToast('Круг завершён! Начинаем заново.');
+        app.examIdx = 0;
+      }
+      renderExam();
+    }
+
+    // --- TAB 3: PRACTICE (CARDS / TILES / TYPE) ---
+    function renderPractice() {
+      const isCards = app.practiceMode === 'cards';
+      document.getElementById('sub-cards').classList.toggle('hidden', !isCards);
+      document.getElementById('sub-builder').classList.toggle('hidden', isCards);
+      document.getElementById('pmode-cards').classList.toggle('is-active', app.practiceMode === 'cards');
+      document.getElementById('pmode-tiles').classList.toggle('is-active', app.practiceMode === 'tiles');
+      document.getElementById('pmode-type').classList.toggle('is-active', app.practiceMode === 'type');
+      if (isCards) renderFlashcard();
+      else renderBuilder();
+    }
+
+    function renderFlashcard() {
+      const wrap = document.getElementById('flashcard-wrap');
+      const empty = document.getElementById('fc-empty');
+      if (!app.deck.length) {
+        wrap.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      if (app.cardIdx >= app.deck.length) app.cardIdx = 0;
+      if (app.cardIdx < 0) app.cardIdx = app.deck.length - 1;
+      const item = app.deck[app.cardIdx];
+
+      document.getElementById('card-pos').textContent = `${app.cardIdx + 1} / ${app.deck.length}`;
+      document.getElementById('fc-num').textContent = '#' + item.id;
+      setStatusBadge(document.getElementById('fc-status-badge'), item.id);
+
+      const starBtn = document.getElementById('fc-star');
+      const isStar = !!app.starred[item.id];
+      starBtn.textContent = isStar ? '★' : '☆';
+      starBtn.className = isStar
+        ? 'px-2 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 font-medium transition'
+        : 'px-2 py-1 rounded-lg border border-[#E6E0D6] bg-white font-medium hover:bg-[#FAF8F5] transition';
+
+      const showLatinSide = (app.cardDir === 'laru' && !app.cardFlipped) || (app.cardDir === 'rula' && app.cardFlipped);
+      const labelEl = document.getElementById('fc-side-label');
+      const mainEl = document.getElementById('fc-main-text');
+      const subEl = document.getElementById('fc-sub-text');
+      const trEl = document.getElementById('fc-tr-box');
+      const rulesEl = document.getElementById('fc-rules');
+
+      if (showLatinSide) {
+        labelEl.textContent = 'Латинский афоризм';
+        mainEl.className = 'font-latin text-2xl sm:text-3xl font-semibold text-[#1E2430] leading-snug max-w-2xl';
+        mainEl.textContent = getLatinDisplay(item);
+        subEl.textContent = item.abbr ? `Сокращение: ${item.abbr}` : '';
+        trEl.innerHTML = '[' + formatTranscription(item.tr) + ']';
+        trEl.classList.remove('hidden');
+        renderRulePills(rulesEl, item.rules);
+        rulesEl.classList.remove('hidden');
+      } else {
+        labelEl.textContent = 'Перевод на русский';
+        mainEl.className = 'text-xl sm:text-2xl font-bold text-[#1E2430] leading-snug max-w-2xl';
+        mainEl.textContent = item.ru;
+        subEl.textContent = item.analogue ? `Аналог: ${item.analogue}` : '';
+        trEl.classList.add('hidden');
+        rulesEl.classList.add('hidden');
+      }
+
+      document.getElementById('fc-dict').innerHTML = item.dict.length
+        ? item.dict.map(line => `<li>• ${escapeHtml(line)}</li>`).join('')
+        : '<li class="text-[#5F6878]">Словарные формы не указаны</li>';
+    }
+
+    function renderBuilder() {
+      const card = document.getElementById('builder-card');
+      const empty = document.getElementById('b-empty');
+      if (!app.deck.length) {
+        card.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      if (app.builderIdx >= app.deck.length) app.builderIdx = 0;
+      if (app.builderIdx < 0) app.builderIdx = app.deck.length - 1;
+      const item = app.deck[app.builderIdx];
+
+      document.getElementById('b-pos').textContent = `${app.builderIdx + 1} / ${app.deck.length}`;
+      document.getElementById('b-num').textContent = '#' + item.id;
+      document.getElementById('b-ru').textContent = item.ru;
+      const anaEl = document.getElementById('b-analogue');
+      if (item.analogue) {
+        anaEl.textContent = 'Аналог: ' + item.analogue;
+        anaEl.classList.remove('hidden');
+      } else {
+        anaEl.classList.add('hidden');
+      }
+
+      document.getElementById('b-feedback').classList.add('hidden');
+      document.getElementById('b-input').value = '';
+
+      const targetWords = item.plain.replace(/[–—\-]/g, '').split(/\s+/).filter(Boolean);
+      const bank = targetWords.map((w, idx) => ({ id: 't_' + idx, text: w, used: false }));
+      if (targetWords.length <= 3) {
+        const pool = ['est', 'non', 'vita', 'ars', 'homo', 'sine', 'lex', 'ex', 'in', 'bona', 'causa', 'tempore'];
+        const lowerSet = new Set(targetWords.map(w => w.toLowerCase()));
+        const distractors = shuffleArray(pool.filter(p => !lowerSet.has(p))).slice(0, 2);
+        distractors.forEach((d, idx) => bank.push({ id: 'd_' + idx, text: d, used: false }));
+      }
+      app.builderBank = shuffleArray(bank);
+      app.builderSelected = [];
+      renderBuilderTiles();
+
+      if (app.practiceMode === 'tiles') {
+        document.getElementById('b-tiles-area').classList.remove('hidden');
+        document.getElementById('b-type-area').classList.add('hidden');
+      } else {
+        document.getElementById('b-tiles-area').classList.add('hidden');
+        document.getElementById('b-type-area').classList.remove('hidden');
+      }
+    }
+
+    function renderBuilderTiles() {
+      const selZone = document.getElementById('b-selected-zone');
+      const bankZone = document.getElementById('b-bank-zone');
+
+      if (!app.builderSelected.length) {
+        selZone.innerHTML = '<span class="text-xs text-[#5F6878]">Нажимай на слова ниже по порядку</span>';
+      } else {
+        selZone.innerHTML = app.builderSelected.map((tok, pos) =>
+          `<button type="button" data-unselect="${pos}" class="px-3 py-1.5 rounded-xl bg-[#8B2635] text-white font-latin text-base font-medium shadow-2xs hover:bg-[#711D2A] transition">${escapeHtml(tok.text)}</button>`
+        ).join('');
+      }
+
+      bankZone.innerHTML = app.builderBank.map(tok =>
+        `<button type="button" data-select="${tok.id}" ${tok.used ? 'disabled' : ''}
+          class="px-3 py-1.5 rounded-xl border font-latin text-base font-medium transition ${
+            tok.used
+              ? 'border-[#EDE8DF] bg-[#FAF8F5] text-[#C4BCB0] cursor-not-allowed'
+              : 'border-[#D6CEC2] bg-white hover:bg-[#FAF8F5] hover:border-[#8B2635] text-[#1E2430]'
+          }">${escapeHtml(tok.text)}</button>`
+      ).join('');
+    }
+
+    function showBuilderFeedback(isCorrect, userRaw, item) {
+      const fb = document.getElementById('b-feedback');
+      const title = document.getElementById('b-fb-title');
+      const diffEl = document.getElementById('b-fb-diff');
+      const corrEl = document.getElementById('b-fb-correct');
+      const trEl = document.getElementById('b-fb-tr');
+
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.className = 'mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50 fade-in';
+        title.textContent = '✅ Точно в цель!';
+        title.className = 'font-bold text-sm text-emerald-900';
+        app.status[item.id] = 'mastered';
+        app.streak++;
+      } else {
+        fb.className = 'mt-5 p-4 rounded-xl border border-rose-200 bg-rose-50 fade-in';
+        title.textContent = '❌ Есть неточность — сравни с эталоном:';
+        title.className = 'font-bold text-sm text-rose-900';
+        app.status[item.id] = 'review';
+        app.streak = 0;
+      }
+      saveState();
+      updateStats();
+
+      const expectedWords = normalizeLatin(item.plain).split(' ');
+      const userWords = normalizeLatin(userRaw).split(' ').filter(Boolean);
+      if (userWords.length) {
+        diffEl.innerHTML = '<span class="text-xs text-[#5F6878] mr-1 font-sans">Твой вариант:</span> ' +
+          userWords.map((w, i) => {
+            const ok = expectedWords[i] === w;
+            return `<span class="px-1.5 py-0.5 rounded ${ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-200 text-rose-900 line-through'} mr-1">${escapeHtml(w)}</span>`;
+          }).join('');
+      } else {
+        diffEl.innerHTML = '';
+      }
+
+      corrEl.textContent = getLatinDisplay(item);
+      trEl.innerHTML = '[' + formatTranscription(item.tr) + ']';
+    }
+
+    // --- TAB 4: PHONETICS ---
+    const PHONETICS_RULES = [
+      {
+        title: 'Буква C — [ц] или [к]',
+        desc: 'Перед e, i, y и дифтонгами ae, oe читается как [ц]. В остальных случаях — как [к].',
+        exampleIds: [8, 31, 69]
+      },
+      {
+        title: 'Сочетание ti + гласная → [ци]',
+        desc: 'Слог ti перед любой гласной читается как [ци]. Исключение: после s, t, x и под ударением — [ти].',
+        exampleIds: [1, 20, 48]
+      },
+      {
+        title: 'Дифтонги ae, oe → [э] и au → [ау]',
+        desc: 'Двугласные ae и oe сливаются в один звук [э]. Дифтонг au произносится в один слог как [ау].',
+        exampleIds: [4, 16, 42]
+      },
+      {
+        title: 'Буква S между гласными → [з]',
+        desc: 'Между двумя гласными буква s озвончается в [з]. В остальных позициях и при ss — глухо [с].',
+        exampleIds: [27, 30, 48]
+      },
+      {
+        title: 'Диграфы ch, ph, th, rh и буква H',
+        desc: 'ch → [х], ph → [ф], th → [т], rh → [р]. Отдельная h даёт придыхательный звук (между мягким [г] и [х]).',
+        exampleIds: [10, 47, 58, 81]
+      },
+      {
+        title: 'Сочетания qu → [кв], ngu → [нгв], su → [св]',
+        desc: 'Перед гласной u после q, ng (а в слове consuetudo и после s) читается как согласный [в].',
+        exampleIds: [14, 44, 37]
+      },
+      {
+        title: 'Мягкое L и твёрдые перед e, i',
+        desc: 'Латинское l всегда мягкое — особенно перед согласными и в конце слова ([ль]). Остальные согласные перед e, i не смягчаются.',
+        exampleIds: [7, 45, 54]
+      },
+      {
+        title: 'Правило ударения в латыни',
+        desc: 'В 2-сложных словах ударение ВСЕГДА на 1-й слог. В словах от 3 слогов — на 2-й с конца, если он долгий («¯» или перед 2 согласными), иначе на 3-й с конца («˘»). На последний слог ударение не падает.',
+        exampleIds: [18, 25, 95]
+      }
+    ];
+
+    function renderPhonetics() {
+      const grid = document.getElementById('phonetics-grid');
+      if (grid.dataset.rendered === '1') return;
+      grid.dataset.rendered = '1';
+
+      grid.innerHTML = PHONETICS_RULES.map(rule => {
+        const examples = rule.exampleIds.map(id => APHORISMS.find(x => x.id === id)).filter(Boolean);
+        return `
+          <div class="bg-white border border-[#E6E0D6] rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-bold text-[#8B2635]">${escapeHtml(rule.title)}</h3>
+              <p class="mt-1.5 text-xs sm:text-sm text-[#5F6878] leading-relaxed">${escapeHtml(rule.desc)}</p>
+            </div>
+            <div class="mt-3.5 space-y-2">
+              ${examples.map(ex => `
+                <button type="button" data-phon-play="${ex.id}"
+                  class="w-full text-left p-2.5 rounded-xl bg-[#FAF8F5] hover:bg-[#F2EDE4] border border-[#E6E0D6] transition flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-latin text-sm font-semibold text-[#1E2430] truncate">#${ex.id} · ${escapeHtml(ex.latin)}</div>
+                    <div class="text-xs text-[#5F6878] truncate">[${formatTranscription(ex.tr)}]</div>
+                  </div>
+                  <span class="shrink-0 w-7 h-7 rounded-lg bg-[#1E2430] text-white flex items-center justify-center text-xs">🔊</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // --- Tab Switching ---
+    function switchTab(tab) {
+      stopExamTimer();
+      app.tab = tab;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.tab === tab);
+      });
+      ['learn', 'exam', 'practice', 'phonetics'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+      });
+      const showFilters = (tab !== 'phonetics');
+      document.getElementById('shared-filters').classList.toggle('hidden', !showFilters);
+      const shuffleBtn = document.getElementById('btn-shuffle');
+      if (tab === 'exam' || tab === 'practice') {
+        shuffleBtn.classList.remove('hidden');
+        shuffleBtn.classList.add('flex');
+      } else {
+        shuffleBtn.classList.add('hidden');
+        shuffleBtn.classList.remove('flex');
+      }
+      rebuildDeck();
+    }
+
+    function renderCurrentTab() {
+      if (app.tab === 'learn') renderLearn();
+      else if (app.tab === 'exam') renderExam();
+      else if (app.tab === 'practice') renderPractice();
+      else if (app.tab === 'phonetics') renderPhonetics();
+    }
+
+    // --- Event Listeners ---
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('range-pills').addEventListener('click', e => {
+      const btn = e.target.closest('[data-range]');
+      if (!btn) return;
+      applyRange(btn.dataset.range, true);
+    });
+
+    document.getElementById('block-bars').addEventListener('click', e => {
+      const btn = e.target.closest('[data-block-click]');
+      if (!btn) return;
+      applyRange(btn.dataset.blockClick, true);
+    });
+
+    document.getElementById('btn-shuffle').addEventListener('click', () => {
+      app.shuffle = !app.shuffle;
+      document.getElementById('shuffle-label').textContent = app.shuffle ? 'Вперемешку' : 'По порядку';
+      rebuildDeck();
+      showToast(app.shuffle ? 'Порядок: вперемешку' : 'Порядок: по номерам');
+    });
+
+    // Learn listeners
+    document.getElementById('learn-search').addEventListener('input', renderLearn);
+    document.getElementById('learn-hide-latin').addEventListener('change', renderLearn);
+    document.getElementById('btn-start-exam-from-learn').addEventListener('click', () => switchTab('exam'));
+    document.getElementById('learn-container').addEventListener('click', e => {
+      const spBtn = e.target.closest('[data-learn-speak]');
+      if (spBtn) {
+        const it = APHORISMS.find(x => x.id === Number(spBtn.dataset.learnSpeak));
+        if (it) speakLatin(it, false);
+        return;
+      }
+      const slBtn = e.target.closest('[data-learn-slow]');
+      if (slBtn) {
+        const it = APHORISMS.find(x => x.id === Number(slBtn.dataset.learnSlow));
+        if (it) speakLatin(it, true);
+        return;
+      }
+      const starBtn = e.target.closest('[data-learn-star]');
+      if (starBtn) {
+        const id = Number(starBtn.dataset.learnStar);
+        if (app.starred[id]) delete app.starred[id];
+        else app.starred[id] = true;
+        saveState();
+        renderLearn();
+        return;
+      }
+      const doneBtn = e.target.closest('[data-learn-done]');
+      if (doneBtn) {
+        const id = Number(doneBtn.dataset.learnDone);
+        if (app.status[id] === 'mastered') delete app.status[id];
+        else app.status[id] = 'mastered';
+        saveState();
+        updateStats();
+        renderLearn();
+      }
+    });
+
+    // Exam listeners
+    document.getElementById('exam-toggle-opts').addEventListener('click', () => {
+      document.getElementById('exam-opts-drawer').classList.toggle('hidden');
+    });
+    document.getElementById('opt-show-stress').addEventListener('change', e => {
+      app.showStress = e.target.checked;
+      saveState();
+      if (app.examRevealed && app.deck[app.examIdx]) {
+        document.getElementById('exam-latin').textContent = getLatinDisplay(app.deck[app.examIdx]);
+      }
+    });
+    document.getElementById('opt-prompt-mode').addEventListener('change', e => {
+      app.promptMode = e.target.value;
+      renderExam();
+    });
+    document.getElementById('opt-timer').addEventListener('change', e => {
+      app.timerSec = Number(e.target.value) || 0;
+      if (!app.examRevealed) startExamTimer();
+    });
+    document.getElementById('exam-hint-letters').addEventListener('click', () => {
+      const item = app.deck[app.examIdx];
+      if (!item) return;
+      document.getElementById('exam-hints-box').classList.remove('hidden');
+      const el = document.getElementById('exam-hint-letters-out');
+      el.textContent = firstLettersHint(item.plain);
+      el.classList.remove('hidden');
+    });
+    document.getElementById('exam-hint-dict').addEventListener('click', () => {
+      const item = app.deck[app.examIdx];
+      if (!item) return;
+      document.getElementById('exam-hints-box').classList.remove('hidden');
+      const el = document.getElementById('exam-hint-dict-out');
+      el.innerHTML = item.dict.length
+        ? item.dict.map(line => `<div>• ${escapeHtml(line)}</div>`).join('')
+        : '<div>Словарных подсказок нет</div>';
+      el.classList.remove('hidden');
+    });
+    document.getElementById('exam-reveal-btn').addEventListener('click', revealExamAnswer);
+    document.getElementById('exam-speak-la').addEventListener('click', () => {
+      if (app.deck[app.examIdx]) speakLatin(app.deck[app.examIdx], false);
+    });
+    document.getElementById('exam-speak-la-slow').addEventListener('click', () => {
+      if (app.deck[app.examIdx]) speakLatin(app.deck[app.examIdx], true);
+    });
+    document.getElementById('exam-rate-again').addEventListener('click', () => rateExam('again'));
+    document.getElementById('exam-rate-hard').addEventListener('click', () => rateExam('hard'));
+    document.getElementById('exam-rate-good').addEventListener('click', () => rateExam('good'));
+    document.getElementById('exam-star').addEventListener('click', () => {
+      const item = app.deck[app.examIdx];
+      if (!item) return;
+      if (app.starred[item.id]) delete app.starred[item.id];
+      else app.starred[item.id] = true;
+      saveState();
+      const isStar = !!app.starred[item.id];
+      const btn = document.getElementById('exam-star');
+      btn.textContent = isStar ? '★' : '☆';
+      btn.className = isStar
+        ? 'px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 font-medium transition'
+        : 'px-2.5 py-1 rounded-lg border border-[#E6E0D6] bg-white font-medium hover:bg-[#FAF8F5] transition';
+    });
+    document.getElementById('exam-reset-filter').addEventListener('click', () => applyRange('all', true));
+
+    // Practice sub-mode listeners
+    document.getElementById('pmode-cards').addEventListener('click', () => {
+      app.practiceMode = 'cards';
+      renderPractice();
+    });
+    document.getElementById('pmode-tiles').addEventListener('click', () => {
+      app.practiceMode = 'tiles';
+      renderPractice();
+    });
+    document.getElementById('pmode-type').addEventListener('click', () => {
+      app.practiceMode = 'type';
+      renderPractice();
+    });
+
+    // Flashcards listeners
+    document.getElementById('card-dir-rula').addEventListener('click', () => {
+      app.cardDir = 'rula';
+      app.cardFlipped = false;
+      document.getElementById('card-dir-rula').classList.add('is-active');
+      document.getElementById('card-dir-laru').classList.remove('is-active');
+      renderFlashcard();
+    });
+    document.getElementById('card-dir-laru').addEventListener('click', () => {
+      app.cardDir = 'laru';
+      app.cardFlipped = false;
+      document.getElementById('card-dir-laru').classList.add('is-active');
+      document.getElementById('card-dir-rula').classList.remove('is-active');
+      renderFlashcard();
+    });
+    document.getElementById('fc-surface').addEventListener('click', () => {
+      app.cardFlipped = !app.cardFlipped;
+      renderFlashcard();
+    });
+    document.getElementById('fc-flip-btn').addEventListener('click', () => {
+      app.cardFlipped = !app.cardFlipped;
+      renderFlashcard();
+    });
+    document.getElementById('fc-prev').addEventListener('click', () => {
+      app.cardIdx--; app.cardFlipped = false; renderFlashcard();
+    });
+    document.getElementById('fc-next').addEventListener('click', () => {
+      app.cardIdx++; app.cardFlipped = false; renderFlashcard();
+    });
+    document.getElementById('fc-speak-la').addEventListener('click', () => {
+      if (app.deck[app.cardIdx]) speakLatin(app.deck[app.cardIdx], false);
+    });
+    document.getElementById('fc-speak-la-slow').addEventListener('click', () => {
+      if (app.deck[app.cardIdx]) speakLatin(app.deck[app.cardIdx], true);
+    });
+    document.getElementById('fc-star').addEventListener('click', () => {
+      const item = app.deck[app.cardIdx];
+      if (!item) return;
+      if (app.starred[item.id]) delete app.starred[item.id];
+      else app.starred[item.id] = true;
+      saveState();
+      renderFlashcard();
+    });
+    document.getElementById('fc-mark-review').addEventListener('click', () => {
+      const item = app.deck[app.cardIdx];
+      if (!item) return;
+      app.status[item.id] = 'review';
+      saveState(); updateStats();
+      app.cardIdx++; app.cardFlipped = false; renderFlashcard();
+    });
+    document.getElementById('fc-mark-mastered').addEventListener('click', () => {
+      const item = app.deck[app.cardIdx];
+      if (!item) return;
+      app.status[item.id] = 'mastered';
+      app.streak++;
+      saveState(); updateStats();
+      app.cardIdx++; app.cardFlipped = false; renderFlashcard();
+    });
+
+    // Builder listeners
+    document.getElementById('b-speak-la').addEventListener('click', () => {
+      if (app.deck[app.builderIdx]) speakLatin(app.deck[app.builderIdx], false);
+    });
+    document.getElementById('b-bank-zone').addEventListener('click', e => {
+      const btn = e.target.closest('[data-select]');
+      if (!btn) return;
+      const tok = app.builderBank.find(t => t.id === btn.dataset.select);
+      if (!tok || tok.used) return;
+      tok.used = true;
+      app.builderSelected.push(tok);
+      renderBuilderTiles();
+    });
+    document.getElementById('b-selected-zone').addEventListener('click', e => {
+      const btn = e.target.closest('[data-unselect]');
+      if (!btn) return;
+      const pos = Number(btn.dataset.unselect);
+      const removed = app.builderSelected.splice(pos, 1)[0];
+      if (removed) removed.used = false;
+      renderBuilderTiles();
+    });
+    document.getElementById('b-clear-tiles').addEventListener('click', () => {
+      app.builderSelected = [];
+      app.builderBank.forEach(t => t.used = false);
+      renderBuilderTiles();
+    });
+    document.getElementById('b-check-tiles').addEventListener('click', () => {
+      const item = app.deck[app.builderIdx];
+      if (!item) return;
+      const userStr = app.builderSelected.map(t => t.text).join(' ');
+      const ok = normalizeLatin(userStr) === normalizeLatin(item.plain);
+      showBuilderFeedback(ok, userStr, item);
+      if (ok) speakLatin(item, false);
+    });
+    function checkTypedAnswer() {
+      const item = app.deck[app.builderIdx];
+      if (!item) return;
+      const userStr = document.getElementById('b-input').value;
+      const ok = normalizeLatin(userStr) === normalizeLatin(item.plain);
+      showBuilderFeedback(ok, userStr, item);
+      if (ok) speakLatin(item, false);
+    }
+    document.getElementById('b-check-type').addEventListener('click', checkTypedAnswer);
+    document.getElementById('b-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') checkTypedAnswer();
+    });
+    document.getElementById('b-giveup').addEventListener('click', () => {
+      const item = app.deck[app.builderIdx];
+      if (!item) return;
+      showBuilderFeedback(false, document.getElementById('b-input').value, item);
+    });
+    document.getElementById('b-prev').addEventListener('click', () => {
+      app.builderIdx--; renderBuilder();
+    });
+    document.getElementById('b-next').addEventListener('click', () => {
+      app.builderIdx++; renderBuilder();
+    });
+
+    // Phonetics audio
+    document.getElementById('phonetics-grid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-phon-play]');
+      if (!btn) return;
+      const it = APHORISMS.find(x => x.id === Number(btn.dataset.phonPlay));
+      if (it) speakLatin(it, false);
+    });
+
+    // Settings modal
+    const modal = document.getElementById('settings-modal');
+    document.getElementById('btn-open-settings').addEventListener('click', () => {
+      document.getElementById('set-la-voice-mode').value = app.laVoiceMode;
+      document.getElementById('reset-double-check').classList.add('hidden');
+      updateVoiceNote();
+      modal.classList.remove('hidden');
+    });
+    function closeSettings() { modal.classList.add('hidden'); }
+    document.getElementById('btn-close-settings').addEventListener('click', closeSettings);
+    document.getElementById('btn-save-settings').addEventListener('click', closeSettings);
+    modal.addEventListener('click', e => { if (e.target === modal) closeSettings(); });
+    document.getElementById('set-la-voice-mode').addEventListener('change', e => {
+      app.laVoiceMode = e.target.value;
+      saveState();
+    });
+    document.getElementById('btn-ask-reset').addEventListener('click', () => {
+      document.getElementById('reset-double-check').classList.remove('hidden');
+    });
+    document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+      document.getElementById('reset-double-check').classList.add('hidden');
+    });
+    document.getElementById('btn-do-reset').addEventListener('click', () => {
+      app.status = {};
+      app.starred = {};
+      app.streak = 0;
+      saveState();
+      updateStats();
+      rebuildDeck();
+      closeSettings();
+      showToast('Прогресс сброшен');
+    });
+
+    // Keyboard shortcuts (desktop)
+    document.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      if (!modal.classList.contains('hidden')) {
+        if (e.key === 'Escape') closeSettings();
+        return;
+      }
+      if (app.tab === 'exam' && app.deck.length) {
+        const item = app.deck[app.examIdx];
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (!app.examRevealed) revealExamAnswer();
+        } else if (e.key.toLowerCase() === 'l' || e.key.toLowerCase() === 'д') {
+          if (item && app.examRevealed) speakLatin(item, false);
+        } else if (e.key.toLowerCase() === 'h' || e.key.toLowerCase() === 'р') {
+          document.getElementById('exam-hint-letters').click();
+        } else if (app.examRevealed && e.key === '1') {
+          rateExam('again');
+        } else if (app.examRevealed && e.key === '2') {
+          rateExam('hard');
+        } else if (app.examRevealed && e.key === '3') {
+          rateExam('good');
+        }
+      } else if (app.tab === 'practice' && app.practiceMode === 'cards' && app.deck.length) {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          app.cardFlipped = !app.cardFlipped;
+          renderFlashcard();
+        } else if (e.key === 'ArrowRight') {
+          app.cardIdx++; app.cardFlipped = false; renderFlashcard();
+        } else if (e.key === 'ArrowLeft') {
+          app.cardIdx--; app.cardFlipped = false; renderFlashcard();
+        }
+      }
+    });
+
+    // Init
+    document.getElementById('opt-show-stress').checked = app.showStress;
+    updateStats();
+    switchTab('learn');
+  </script>
+</body>
+</html>
