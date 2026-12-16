@@ -2,22 +2,59 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Латынь 1–100 · Изучение и устный зачёт</title>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('latin_aphorisms_v2');
+        if (raw) {
+          var s = JSON.parse(raw);
+          if (s && typeof s === 'object') {
+            if (s.theme === 'dark') document.documentElement.dataset.theme = 'dark';
+            if (s.learnHideLatin) document.documentElement.dataset.hideLatin = '1';
+            if (s.learnHideRu) document.documentElement.dataset.hideRu = '1';
+            if (s.learnHideDict) document.documentElement.dataset.hideDict = '1';
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="./js/state.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #FAF8F5;
       --surface: #FFFFFF;
+      --surface-alt: #FAF8F5;
+      --surface-hover: #F3EFE8;
       --ink: #1E2430;
       --muted: #5F6878;
       --border: #E6E0D6;
+      --border-soft: #EDE8DF;
       --accent: #8B2635;
       --accent-hover: #711D2A;
       --accent-soft: #FDF2F3;
+      --accent-soft-border: #F5D0D5;
+      --stress: #9F1239;
+    }
+    html[data-theme="dark"] {
+      --bg: #12151C;
+      --surface: #1A1F29;
+      --surface-alt: #222836;
+      --surface-hover: #2A3142;
+      --ink: #ECEEF2;
+      --muted: #A3ACBE;
+      --border: #2E3647;
+      --border-soft: #262D3C;
+      --accent: #C84B5C;
+      --accent-hover: #D95D6E;
+      --accent-soft: #2D1A20;
+      --accent-soft-border: #592C36;
+      --stress: #FB7185;
     }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -26,15 +63,43 @@
       -webkit-font-smoothing: antialiased;
     }
     .font-latin {
-      font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+      font-family: 'Newsreader', 'Noto Serif', Georgia, 'Times New Roman', serif;
     }
     .stressed-vowel {
-      color: #9F1239;
+      color: var(--stress);
       font-weight: 700;
       text-decoration: underline;
       text-decoration-color: rgba(159, 18, 57, 0.35);
       text-underline-offset: 2px;
     }
+    html[data-theme="dark"] .bg-white { background-color: var(--surface) !important; }
+    html[data-theme="dark"] .bg-\[\#FAF8F5\],
+    html[data-theme="dark"] .bg-\[\#FAF8F5\]\/95,
+    html[data-theme="dark"] .bg-\[\#FAF8F5\]\/80 { background-color: var(--surface-alt) !important; }
+    html[data-theme="dark"] header.sticky { background-color: rgba(18, 21, 28, 0.94) !important; }
+    html[data-theme="dark"] .bg-\[\#FDF2F3\] { background-color: var(--accent-soft) !important; }
+    html[data-theme="dark"] .border-\[\#E6E0D6\],
+    html[data-theme="dark"] .border-\[\#EDE8DF\],
+    html[data-theme="dark"] .border-\[\#D6CEC2\] { border-color: var(--border) !important; }
+    html[data-theme="dark"] .border-\[\#F5D0D5\] { border-color: var(--accent-soft-border) !important; }
+    html[data-theme="dark"] .text-\[\#1E2430\] { color: var(--ink) !important; }
+    html[data-theme="dark"] .text-\[\#5F6878\] { color: var(--muted) !important; }
+    html[data-theme="dark"] .text-\[\#8B2635\] { color: #F28B99 !important; }
+    html[data-theme="dark"] .bg-amber-50 { background-color: rgba(180, 120, 20, 0.16) !important; }
+    html[data-theme="dark"] .border-amber-200,
+    html[data-theme="dark"] .border-amber-300 { border-color: rgba(217, 155, 38, 0.4) !important; }
+    html[data-theme="dark"] .text-amber-900,
+    html[data-theme="dark"] .text-amber-800,
+    html[data-theme="dark"] .text-amber-950 { color: #FCD34D !important; }
+    html[data-theme="dark"] .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.15) !important; }
+    html[data-theme="dark"] .border-emerald-200 { border-color: rgba(16, 185, 129, 0.4) !important; }
+    html[data-theme="dark"] .text-emerald-800,
+    html[data-theme="dark"] .text-emerald-900 { color: #6EE7B7 !important; }
+    html[data-theme="dark"] .bg-rose-50 { background-color: rgba(244, 63, 94, 0.15) !important; }
+    html[data-theme="dark"] .border-rose-200 { border-color: rgba(244, 63, 94, 0.4) !important; }
+    html[data-theme="dark"] .text-rose-800,
+    html[data-theme="dark"] .text-rose-900 { color: #FDA4AF !important; }
+
     .fade-in {
       animation: fadeIn 0.16s ease-out;
     }
@@ -42,33 +107,44 @@
       from { opacity: 0; transform: translateY(3px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in { animation: none; }
+      * { transition-duration: 0.01ms !important; }
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
     /* Explicit non-conflicting active states */
     .nav-tab {
-      background-color: #FFFFFF;
-      color: #1E2430;
-      border: 1px solid #E6E0D6;
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
     }
     .nav-tab:hover {
-      background-color: #F3EFE8;
+      background-color: var(--surface-hover);
     }
     .nav-tab.is-active {
-      background-color: #8B2635;
+      background-color: var(--accent);
       color: #FFFFFF;
-      border-color: #8B2635;
+      border-color: var(--accent);
       box-shadow: 0 1px 2px rgba(139, 38, 53, 0.25);
     }
     .seg-btn {
-      background-color: #FFFFFF;
-      color: #1E2430;
-      border: 1px solid #E6E0D6;
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
     }
     .seg-btn:hover {
-      background-color: #F3EFE8;
+      background-color: var(--surface-hover);
     }
     .seg-btn.is-active {
-      background-color: #1E2430;
-      color: #FFFFFF;
-      border-color: #1E2430;
+      background-color: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .safe-bottom-bar {
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
     }
   </style>
 </head>
@@ -99,7 +175,11 @@
             <span>🔥</span>
             <strong id="stat-streak" class="text-[#1E2430]">0</strong>
           </div>
-          <button id="btn-open-settings" type="button" title="Настройки голоса и сброс"
+          <button id="btn-toggle-theme" type="button" title="Светлая / тёмная тема" aria-pressed="false"
+            class="p-1.5 rounded-lg bg-white border border-[#E6E0D6] hover:bg-[#F3EFE8] text-[#1E2430] transition text-xs leading-none">
+            <span id="theme-icon" aria-hidden="true">🌙</span>
+          </button>
+          <button id="btn-open-settings" type="button" title="Настройки голоса и сброс" aria-label="Настройки голоса и сброс"
             class="p-1.5 rounded-lg bg-white border border-[#E6E0D6] hover:bg-[#F3EFE8] text-[#1E2430] transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -134,7 +214,10 @@
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-4">
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 pt-4 pb-24">
+    <div id="storage-warning" class="hidden mb-3 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+      Браузер ограничил доступ к localStorage — настройки и прогресс действуют только до закрытия вкладки.
+    </div>
 
     <!-- Unified Block & Filter Selector (shared on Учить, Зачёт, Тренажёр) -->
     <section id="shared-filters" class="mb-4 bg-white border border-[#E6E0D6] rounded-2xl p-3 sm:p-3.5 shadow-2xs">
@@ -173,10 +256,20 @@
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5F6878]">
           <span id="learn-hint-text">Читай фразы по блокам, слушай произношение и отмечай выученные.</span>
-          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-[#1E2430]">
-            <input id="learn-hide-latin" type="checkbox" class="rounded accent-[#8B2635]" />
-            <span>Скрыть латынь (проверить себя)</span>
-          </label>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-[#1E2430]">
+              <input id="learn-hide-latin" type="checkbox" class="rounded accent-[#8B2635]" />
+              <span>Скрыть латынь</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-[#1E2430]">
+              <input id="learn-hide-ru" type="checkbox" class="rounded accent-[#8B2635]" />
+              <span>Скрыть перевод</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-[#1E2430]">
+              <input id="learn-hide-dict" type="checkbox" class="rounded accent-[#8B2635]" />
+              <span>Скрыть разбор</span>
+            </label>
+          </div>
         </div>
       </div>
 
@@ -479,12 +572,41 @@
     </section>
   </main>
 
+  <!-- Floating compact study mode bar (always reachable during long scroll, safe-area aware) -->
+  <div id="floating-learn-bar" class="fixed bottom-0 inset-x-0 z-30 border-t border-[#E6E0D6] bg-[#FAF8F5]/95 backdrop-blur px-3 pt-2 safe-bottom-bar" style="background-color: var(--bg);">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-1.5 text-xs">
+      <div class="flex items-center gap-1.5 overflow-x-auto py-0.5">
+        <button id="bar-toggle-latin" type="button" aria-pressed="false"
+          class="seg-btn px-2.5 py-1.5 rounded-lg font-medium whitespace-nowrap transition">
+          👁 Латынь
+        </button>
+        <button id="bar-toggle-ru" type="button" aria-pressed="false"
+          class="seg-btn px-2.5 py-1.5 rounded-lg font-medium whitespace-nowrap transition">
+          👁 Перевод
+        </button>
+        <button id="bar-toggle-dict" type="button" aria-pressed="false"
+          class="seg-btn px-2.5 py-1.5 rounded-lg font-medium whitespace-nowrap transition">
+          👁 Разбор
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="bar-reset-peeks" type="button" class="hidden px-2.5 py-1.5 rounded-lg border border-[#E6E0D6] bg-white text-[#1E2430] font-medium whitespace-nowrap transition">
+          Скрыть снова
+        </button>
+        <button id="bar-scroll-top" type="button" title="Наверх" aria-label="Наверх к фильтрам"
+          class="px-2.5 py-1.5 rounded-lg border border-[#E6E0D6] bg-white text-[#1E2430] font-semibold transition">
+          ↑
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Settings Modal -->
-  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white border border-[#E6E0D6] rounded-2xl max-w-md w-full p-5 shadow-xl fade-in">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold text-[#1E2430]">Настройки озвучки и прогресса</h3>
-        <button id="btn-close-settings" type="button" class="p-1 rounded-lg hover:bg-[#FAF8F5] text-[#5F6878]">✕</button>
+        <h3 id="settings-title" class="text-base font-bold text-[#1E2430]">Настройки озвучки и прогресса</h3>
+        <button id="btn-close-settings" type="button" aria-label="Закрыть настройки" class="p-1 rounded-lg hover:bg-[#FAF8F5] text-[#5F6878]">✕</button>
       </div>
 
       <div class="space-y-4 text-sm">
@@ -529,63 +651,48 @@
   <script>
     const APHORISMS = [{"id": 1, "latin": "Ab inítĭo", "plain": "Ab initio", "abbr": "", "ru": "С начала", "analogue": "", "dict": ["inítĭum, i n начало;", "ab с, от (cum Abl.)"], "tr": "аб инИ́цио", "rules": ["ti + гл. → [ци]"]}, {"id": 2, "latin": "Absḗnte aegrṓto", "plain": "Absente aegroto", "abbr": "", "ru": "В отсутствии больного", "analogue": "", "dict": ["Aegrṓtus, i m больной;", "ábsens, ntis отсутствующий;", "absum, afui (abfui), (afuturus), abesse не быть, не находиться, отсутствовать"], "tr": "абсЕ́нте эгрО́то", "rules": ["ae/oe → [э]"]}, {"id": 3, "latin": "Abȳ́ssus abȳ́ssum ínvŏcat", "plain": "Abyssus abyssum invocat", "abbr": "", "ru": "Бездна бездну призывает", "analogue": "одно бедствие влечет за собой другое бедствие", "dict": ["Abȳ́ssus, i f бездна;", "invóco, āvi, ātum, āre призывать"], "tr": "абИ́ссус абИ́ссум И́нвокат", "rules": []}, {"id": 4, "latin": "Ad Kalḗndas Gráecas", "plain": "Ad Kalendas Graecas", "abbr": "", "ru": "до греческих календ", "analogue": "Когда рак на горе свистнет/ после дождика в четверг", "dict": ["Kalḗndae, ārum f календы; Gráecus, a um греческий;", "Ad до (cum Acc.)"], "tr": "ад калЕ́ндас грЭ́кас", "rules": ["ae/oe → [э]"]}, {"id": 5, "latin": "Aliḗna vítĭa in ócŭlis habḗmus, térgo nóstra sunt.", "plain": "Aliena vitia in oculis habemus, tergo nostra sunt.", "abbr": "", "ru": "Чужие пороки у нас на глазах, а свои за спиной", "analogue": "В чужом глазу соринку увидит, а в своем бревна не замечает", "dict": ["Aliḗnus, a um чужой;", "Vítĭum, i n порок;", "ócŭlus, i m глаз;", "Térgum, i n спина;", "nóster, tra, trum наш;", "hábĕo, ui, itum, ēre иметь;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "алиЭ́на вИ́циа ин О́кулис хабЕ́мус, тЕ́рго нО́стра сунт.", "rules": ["ti + гл. → [ци]", "h → [г/х придых.]"]}, {"id": 6, "latin": "Álĭis inserviḗndo cónsŭmor", "plain": "Aliis inserviendo consumor", "abbr": "", "ru": "Служа другим, расточаю себя", "analogue": "Светя другим, сгораю сам", "dict": ["Álĭus, a, ud, другой (из многих);", "consūmo, sumpsi, sumptum, ere расходовать, растрачивать;", "insérvĭo, īvi (iī), ītum, īre, служить"], "tr": "А́лиис инсервиЭ́ндо кО́нсумор", "rules": []}, {"id": 7, "latin": "Álma máter", "plain": "Alma mater", "abbr": "", "ru": "Кормящая мать", "analogue": "старинное название учебных заведений/ университетов", "dict": ["Álmus, a, um кормящий; Máter, mátris f, мать"], "tr": "А́льма мА́тер", "rules": ["l → мягкое [ль]"]}, {"id": 8, "latin": "Amī́cus cértus in re incḗrta cérnĭtur", "plain": "Amicus certus in re incerta cernitur", "abbr": "", "ru": "Верный друг познается в неверном деле", "analogue": "Друг познается в беде", "dict": ["Amī́cus, i m друг;", "Cértus, a, um верный;", "Res, rei f дело;", "Incḗrtus, a, um неверный;", "cérno, crēvi, crētum, ere познавать, узнавать;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "амИ́кус цЕ́ртус ин ре инцЕ́рта цЕ́рнитур", "rules": ["c + e/i/ae → [ц]"]}, {"id": 9, "latin": "Amī́cus Pláto, sed mágis amī́ca vérĭtas", "plain": "Amicus Plato, sed magis amica veritas", "abbr": "", "ru": "Платон друг, но большая подруга истина", "analogue": "Платон мне друг, но истина дороже", "dict": ["Amī́cus, i m друг;", "Pláto, ōnis m;", "Amī́ca, ae f подруга;", "Vérĭtas, ātis f истина;", "Sed но"], "tr": "амИ́кус плА́то, сед мА́гис амИ́ка вЕ́ритас", "rules": []}, {"id": 10, "latin": "Ánno ánte Chrístum =AAC", "plain": "Anno ante Christum", "abbr": "AAC", "ru": "Лет до рождества Христова", "analogue": "Лет до нашей эры", "dict": ["Ánnus, i m год;", "Chrístus, i m Христос;", "Ante перед, до (cum Acc.)"], "tr": "А́нно А́нте хрИ́стум", "rules": ["ch → [х]"]}, {"id": 11, "latin": "Ánno Dómĭni = AD", "plain": "Anno Domini", "abbr": "AD", "ru": "в Год Господа", "analogue": "Нашей эры", "dict": ["ánnus, i m год;", "Dómĭnus, i m Господь"], "tr": "А́нно дО́мини", "rules": []}, {"id": 12, "latin": "Ánte Chrístum = AC", "plain": "Ante Christum", "abbr": "AC", "ru": "До рождества Христова", "analogue": "До нашей эры", "dict": ["Chrístus, i m Христос;", "Ante перед, до (cum Acc.)"], "tr": "А́нте хрИ́стум", "rules": ["ch → [х]"]}, {"id": 13, "latin": "Ánte merídĭem = AM", "plain": "Ante meridiem", "abbr": "AM", "ru": "До полудня", "analogue": "", "dict": ["Merídĭes, ēi m полдень", "Ante перед, до (cum Acc.)"], "tr": "А́нте мерИ́диэм", "rules": []}, {"id": 14, "latin": "Áqua et pánis, víta cánis", "plain": "Aqua et panis, vita canis", "abbr": "", "ru": "Вода и хлеб- жизнь собаки", "analogue": "", "dict": ["Áqua, ae f вода;", "Pánis, is m хлеб;", "Víta, ae f жизнь;", "Cánis, is m собака"], "tr": "А́ква эт пА́нис, вИ́та кА́нис", "rules": ["qu → [кв]"]}, {"id": 15, "latin": "Áquĭla non cáptat múscas", "plain": "Aquila non captat muscas", "abbr": "", "ru": "Орел не ловит мух", "analogue": "", "dict": ["aquī́la, ae f орел;", "Músca, ae f муха;", "cápto, āvi, ātum, āre ловить"], "tr": "А́квила нон кА́птат мУ́скас", "rules": ["qu → [кв]"]}, {"id": 16, "latin": "Árbor vítae", "plain": "Arbor vitae", "abbr": "", "ru": "Древо жизни", "analogue": "", "dict": ["Árbor, oris f дерево;", "Víta, ae f жизнь"], "tr": "А́рбор вИ́тэ", "rules": ["ae/oe → [э]"]}, {"id": 17, "latin": "Ars curā́ndi", "plain": "Ars curandi", "abbr": "", "ru": "Искусство лечения", "analogue": "", "dict": ["Ars, artis f искусство;", "curo, āvi, ātum, āre лечить, заботиться"], "tr": "арс курА́нди", "rules": []}, {"id": 18, "latin": "Árte et humanitā́te, labṓre et sciéntĭa", "plain": "Arte et humanitate, labore et scientia", "abbr": "", "ru": "Искусством и человеколюбием, трудом и знанием (медицинский девиз Гиппократа)", "analogue": "", "dict": ["Art, artis f искусство;", "Humánĭtas, ātis f человечность;", "Lábor, ōris m труд;", "Sciéntĭa, ae f знание"], "tr": "А́рте эт хуманитА́те, лабО́ре эт сциЭ́нциа", "rules": ["c + e/i/ae → [ц]", "ti + гл. → [ци]", "h → [г/х придых.]"]}, {"id": 19, "latin": "Ártes móllĭunt móres", "plain": "Artes molliunt mores", "abbr": "", "ru": "Искусства смягчают нравы", "analogue": "", "dict": ["Ars, artis f искусство;", "Mos, moris m нрав;", "móllĭo, īvi (iī), ītum, īre  смягчать, облагораживать"], "tr": "А́ртес мО́ллиунт мО́рес", "rules": []}, {"id": 20, "latin": "Audácĭa pro múro habḗtur", "plain": "Audacia pro muro habetur", "abbr": "", "ru": "Храбрость заменяет стены", "analogue": "", "dict": ["Audácĭa, ae f храбрость ;", "Múrus, i m стена;", "hábĕo, ui, itum, ēre считаться, заключать в себе, иметь, владеть;", "pro за, для, в пользу (cum Abl.)"], "tr": "аудА́циа про мУ́ро хабЕ́тур", "rules": ["c + e/i/ae → [ц]", "au → [ау]", "h → [г/х придых.]"]}, {"id": 21, "latin": "Audiā́tur et áltĕra pars", "plain": "Audiatur et altera pars", "abbr": "", "ru": "Пусть будет выслушана и другая сторона", "analogue": "", "dict": ["Álter, ĕra, ĕrum другой;", "Pars, partis f сторона;", "áudĭo, īvi (iī), ītum, īre слушать"], "tr": "аудиА́тур эт А́льтера парс", "rules": ["au → [ау]", "l → мягкое [ль]"]}, {"id": 22, "latin": "Aurṓra músis amī́ca", "plain": "Aurora musis amica", "abbr": "", "ru": "Аврора-подруга муз", "analogue": "Утро вечера мудренее", "dict": ["Aurṓra, ae f Аврора;", "Músa, ae f Муза;", "Amī́ca, ae f подруга"], "tr": "аурО́ра мУ́зис амИ́ка", "rules": ["au → [ау]", "s между гл. → [з]"]}, {"id": 23, "latin": "Bárba créscit, cáput néscit", "plain": "Barba crescit, caput nescit", "abbr": "", "ru": "Борода растет, голова не знает", "analogue": "На голове густо, в голове пусто", "dict": ["bárba, ae f Борода;", "Cáput, itis n Голова;", "crésco, crēvi, crētum, ere расти, вырастать;", "néscĭo, īvi (iī), ītum, īre не знать, не уметь"], "tr": "бА́рба крЕ́сцит, кА́пут нЕ́сцит", "rules": ["c + e/i/ae → [ц]"]}, {"id": 24, "latin": "Béne dignóscĭtur – béne curā́tur", "plain": "Bene dignoscitur – bene curatur", "abbr": "", "ru": "Хорошо распознается- хорошо вылечивается", "analogue": "", "dict": ["dignṓsco, (g)nōvi, (g)nōtum, ere распознавать, узнавать;", "cúro, āvi, ātum, āre лечить, заботиться"], "tr": "бЕ́не дигнО́сцитур — бЕ́не курА́тур", "rules": ["c + e/i/ae → [ц]"]}, {"id": 25, "latin": "Bónum inítĭum – dimídĭum fácti", "plain": "Bonum initium – dimidium facti", "abbr": "", "ru": "Хорошее начало - половина дела", "analogue": "", "dict": ["bónus, a, um хороший;", "inítĭum, i n начало;", "dimídĭum, i n половина;", "fáctum, i n дело"], "tr": "бО́нум инИ́циум — димИ́диум фА́кти", "rules": ["ti + гл. → [ци]"]}, {"id": 26, "latin": "Cáput múndi", "plain": "Caput mundi", "abbr": "", "ru": "Голова мира", "analogue": "Центр вселенной, столица мира", "dict": ["cáput, itis n голова;", "múndus, i m мир"], "tr": "кА́пут мУ́нди", "rules": []}, {"id": 27, "latin": "Cásus bélli", "plain": "Casus belli", "abbr": "", "ru": "Повод для войны", "analogue": "", "dict": ["cásus, us m случай;", "béllum, i n война"], "tr": "кА́зус бЕ́лли", "rules": ["s между гл. → [з]"]}, {"id": 28, "latin": "Cásus extraordinárĭus", "plain": "Casus extraordinarius", "abbr": "", "ru": "Необычный случай", "analogue": "", "dict": ["cásus, us m случай;", "extraordinárĭus, a, um необычный"], "tr": "кА́зус экстраординА́риус", "rules": ["s между гл. → [з]", "x → [кс]"]}, {"id": 29, "latin": "Cásus ordinárĭus", "plain": "Casus ordinarius", "abbr": "", "ru": "Обычный случай", "analogue": "", "dict": ["cásus, us m случай;", "ordinárĭus, a, um обычный"], "tr": "кА́зус ординА́риус", "rules": ["s между гл. → [з]"]}, {"id": 30, "latin": "Cáusa próxĭma", "plain": "Causa proxima", "abbr": "", "ru": "Непосредственная причина", "analogue": "", "dict": ["cáusa, ae f причина;", "próxĭmus, a, um ближайший"], "tr": "кА́уза прО́ксима", "rules": ["au → [ау]", "s между гл. → [з]", "x → [кс]"]}, {"id": 31, "latin": "Círcŭlus vitiṓsus", "plain": "Circulus vitiosus", "abbr": "", "ru": "Порочный круг", "analogue": "", "dict": ["círcŭlus, i m круг;", "vitiṓsus, a, um порочный"], "tr": "цИ́ркулус вициО́зус", "rules": ["c + e/i/ae → [ц]", "ti + гл. → [ци]", "s между гл. → [з]"]}, {"id": 32, "latin": "Clávus clávo péllĭtur", "plain": "Clavus clavo pellitur", "abbr": "", "ru": "Гвоздь гвоздем выбивается", "analogue": "Клин клином вышибают", "dict": ["clávus, i m гвоздь;", "p𝑒́llo, p𝑒́pŭli, p𝑢́lsum, 𝑒̆re бить, толкать, изгонять, прогонять"], "tr": "клА́вус клА́во пЕ́ллитур", "rules": []}, {"id": 33, "latin": "Cógĭto, érgo sum", "plain": "Cogito, ergo sum", "abbr": "", "ru": "Мыслю, следовательно существую", "analogue": "", "dict": ["c𝑜́g𝚤̆to, āvi, ātum, āre мыслить, размышлять;", "sum, fuī, esse быть;", "ergo следовательно"], "tr": "кО́гито, Э́рго сум", "rules": []}, {"id": 34, "latin": "Condítĭo síne qua non", "plain": "Conditio sine qua non", "abbr": "", "ru": "Условие, без которого нет (необходимое условие)", "analogue": "", "dict": ["Sine без (cum Abl.);", "condítĭo, ōnis f условие;", "quis, qua(quae), quid некто, нечто"], "tr": "кондИ́цио сИ́не ква нон", "rules": ["ti + гл. → [ци]", "qu → [кв]"]}, {"id": 35, "latin": "Consciéntĭa mílle téstes", "plain": "Conscientia mille testes", "abbr": "", "ru": "Совесть - тысяча свидетелей", "analogue": "Совесть без зубов, а грызет", "dict": ["consciéntĭa, ae f совесть;", "téstis, is m свидетель;", "mīlle (mīle) тысяча, множество"], "tr": "консциЭ́нциа мИ́лле тЕ́стес", "rules": ["c + e/i/ae → [ц]", "ti + гл. → [ци]"]}, {"id": 36, "latin": "Consḗnsus ómnĭum", "plain": "Consensus omnium", "abbr": "", "ru": "Общее согласие, согласие всех", "analogue": "", "dict": ["consénsus, us m согласие;", "ómnis, e весь"], "tr": "консЕ́нсус О́мниум", "rules": []}, {"id": 37, "latin": "Consuetū́do est áltĕra natū́ra", "plain": "Consuetudo est altera natura", "abbr": "", "ru": "Привычка - вторая природа", "analogue": "", "dict": ["consuetū́do, inis f привычка;", "áltĕr, era, erum другой;  natū́ra, ae f природа;", "sum, fuī, esse быть"], "tr": "консвэтУ́до эст А́льтера натУ́ра", "rules": ["su + гл. → [св]", "l → мягкое [ль]"]}, {"id": 38, "latin": "Cóntra vim mórtis non est medicā́men in hórtis", "plain": "Contra vim mortis non est medicamen in hortis", "abbr": "", "ru": "Против силы смерти в огородах (садах) нет лекарства", "analogue": "", "dict": ["contra (cum Acc.) напротив, против;", "vis, vis f сила;", "mors, mórtis f смерть; medicā́men, inis n лекарство;", "hórtus, i m сад;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "кО́нтра вим мО́ртис нон эст медикА́мен ин хО́ртис", "rules": ["h → [г/х придых.]"]}, {"id": 39, "latin": "Contrárĭa contrárĭis curā́ntur", "plain": "Contraria contrariis curantur", "abbr": "", "ru": "Противоположное лечится противоположным", "analogue": "Принцип аллопатрической (традиционной) медицины", "dict": ["contrárĭus, a, um", "противоположный;", "curo, āvi, ātum, āre лечить, заботиться"], "tr": "контрА́риа контрА́риис курА́нтур", "rules": []}, {"id": 40, "latin": "Córnu cópĭae", "plain": "Cornu copiae", "abbr": "", "ru": "Рог изобилия", "analogue": "", "dict": ["córnu, us m рог;", "cópĭa, ae f изобилие"], "tr": "кО́рну кО́пиэ", "rules": ["ae/oe → [э]"]}, {"id": 41, "latin": "Cum gráno sális", "plain": "Cum grano salis", "abbr": "", "ru": "С крупинкой соли", "analogue": "Остроумно; критически, с долей скептицизма", "dict": ["gránum, i n крупинка;", "sal, sális m соль;", "cum с (cum Abl.)"], "tr": "кум грА́но сА́лис", "rules": []}, {"id": 42, "latin": "Currícŭlum vítae (CV)", "plain": "Curriculum vitae", "abbr": "CV", "ru": "Путь жизни", "analogue": "Биография, резюме", "dict": ["currícŭlum, i n бег, путь;", "vita, ae f жизнь"], "tr": "куррИ́кулум вИ́тэ", "rules": ["ae/oe → [э]"]}, {"id": 43, "latin": "De gústĭbus non est disputā́ndum", "plain": "De gustibus non est disputandum", "abbr": "", "ru": "О вкусах не следует спорить", "analogue": "На вкус и цвет товарищей нет", "dict": ["gústus, us m вкус;", "disputo, āvi, ātum, āre спорить, обсуждать;", "sum, fuī, esse быть;", "de о, от (cum Abl.)"], "tr": "де гУ́стибус нон эст диспутА́ндум", "rules": []}, {"id": 44, "latin": "De língua stúlta vénĭunt incómmŏda múlta", "plain": "De lingua stulta veniunt incommoda multa", "abbr": "", "ru": "Из-за глупого языка бывает много неприятностей", "analogue": "Язык мой - враг мой", "dict": ["língua, ae f язык;", "stúltus, a, um глупый;", "incómmŏdum, i n неприятность; múltus, a, um многочисленный, многий;", "v𝑒́nĭo, v𝑒́ni, v𝑒́ntum, īre", "быть, прибывать;", "de о, от (cum Abl.)"], "tr": "де лИ́нгва стУ́льта вЕ́ниунт инкО́ммода мУ́льта", "rules": ["ngu + гл. → [нгв]", "l → мягкое [ль]"]}, {"id": 45, "latin": "De mórtŭis áut béne, áut níhil", "plain": "De mortuis aut bene, aut nihil", "abbr": "", "ru": "О мертвых или хорошо, или ничего", "analogue": "", "dict": ["mórtŭus, i m мертвец;", "de о, от (cum Abl.);", "aut или;", "béne хорошо;", "níhil (стяж. nīl) ничто, ничего;"], "tr": "де мО́ртуис А́ут бЕ́не, А́ут нИ́хиль", "rules": ["au → [ау]", "h → [г/х придых.]", "l → мягкое [ль]"]}, {"id": 46, "latin": "Déest remédĭi lócus, úbi, quae vítĭa fuḗrunt, móres fíunt", "plain": "Deest remedii locus, ubi, quae vitia fuerunt, mores fiunt", "abbr": "", "ru": "Нет места лекарствам там, где то, что считалось пороком, становится обычаем", "analogue": "", "dict": ["Desum, fuī, -, esse недоставать, не хватать;", "quis, qua (quae), quid некто,", "нечто;", "remédĭum, i n лекарство;", "lócus, i m место;", "vítĭum, i n порок;", "mos, móris m обычай;", "sum, fuī, esse быть,считать;"], "tr": "дЕ́эст ремЕ́дии лО́кус, У́би, квэ вИ́циа фуЭ́рунт, мО́рес фИ́унт", "rules": ["ti + гл. → [ци]", "ae/oe → [э]", "qu → [кв]"]}, {"id": 47, "latin": "Déus ex máchĭna", "plain": "Deus ex machina", "abbr": "", "ru": "Бог из машины", "analogue": "Рояль в кустах (неожиданное решение проблемы)", "dict": ["déŭs, i m бог;", "máchĭna, ae f машина;", "ex из, от (cum Abl.)"], "tr": "дЕ́ус экс мА́хина", "rules": ["ch → [х]", "x → [кс]"]}, {"id": 48, "latin": "Diagnṓsis bóna – curátĭo bóna", "plain": "Diagnosis bona – curatio bona", "abbr": "", "ru": "Хороший диагноз - хорошее лечение", "analogue": "", "dict": ["diagnṓsis, is f диагноз;", "curátĭo, onis f лечение;", "bónus, a, um хороший"], "tr": "диагнО́зис бО́на — курА́цио бО́на", "rules": ["ti + гл. → [ци]", "s между гл. → [з]"]}, {"id": 49, "latin": "Díes díem dócet", "plain": "Dies diem docet", "abbr": "", "ru": "День учит день", "analogue": "Утро вечера мудренее", "dict": ["díes, ei m день;", "d𝑜́ceo, docu𝚤,̅ d𝑜́ctum,𝑒̅re-", "учить"], "tr": "дИ́эс дИ́эм дО́цет", "rules": ["c + e/i/ae → [ц]"]}, {"id": 50, "latin": "Díes natā́lis", "plain": "Dies natalis", "abbr": "", "ru": "День рождения", "analogue": "", "dict": ["díes, ei m день;", "natā́lis, e относящийся к рождению"], "tr": "дИ́эс натА́лис", "rules": []}, {"id": 51, "latin": "Divī́num ópus est sedā́re dolṓrem", "plain": "Divinum opus est sedare dolorem", "abbr": "", "ru": "божественное дело – успокаивать боль", "analogue": "", "dict": ["divī́nus , a, um божественный;", "opus, eris n дело;", "sum, fui, esse, быть, существовать;", "sedo, āvi, ātum, āre сдерживать, успокаивать;", "dolor, ōris m боль"], "tr": "дивИ́нум О́пус эст седА́ре долО́рем", "rules": []}, {"id": 52, "latin": "Díxi et ánĭmam levā́vi", "plain": "Dixi et animam levavi", "abbr": "", "ru": "сказал и облегчил душу", "analogue": "", "dict": ["dīco, dīxi, dictum, ere говорить, сказать, произносить;", "levo, āvi, ātum, āre облегчать, ослаблять;", "anima, ae f душа"], "tr": "дИ́кси эт А́нимам левА́ви", "rules": ["x → [кс]"]}, {"id": 53, "latin": "Dóctor honṓris cáusa", "plain": "Doctor honoris causa", "abbr": "", "ru": "доктор ради почёта", "analogue": "почетный доктор (наук)", "dict": ["doctor, ōris m учитель;", "honor,  ōris m почет;", "cáusa (cum Gen.) по причине, для, ради, из-за"], "tr": "дО́ктор хонО́рис кА́уза", "rules": ["au → [ау]", "s между гл. → [з]", "h → [г/х придых.]"]}, {"id": 54, "latin": "Doctrī́na est frúctus dúlcis radī́cis amā́rae", "plain": "Doctrina est fructus dulcis radicis amarae", "abbr": "", "ru": "учение есть сладкий плод горького корня", "analogue": "корень учения горек, но плоды его сладки", "dict": ["doctrī́na , ae f учение;", "fructus, us m плод, результат;", "dulcis, e сладкий, приятный;", "radix, īcis f корень, происхождение;", "amā́rus , a, um горький, тяжёлый"], "tr": "доктрИ́на эст фрУ́ктус дУ́льцис радИ́цис амА́рэ", "rules": ["c + e/i/ae → [ц]", "ae/oe → [э]", "l → мягкое [ль]"]}, {"id": 55, "latin": "Doctrī́na múltĭplex, vérĭtas úna", "plain": "Doctrina multiplex, veritas una", "abbr": "", "ru": "учений много - истина одна", "analogue": "", "dict": ["doctrī́na , ae f учение;", "múltĭplex , icis многочисленный;", "vérĭtas  ātis f истина;", "unus, a, um единый"], "tr": "доктрИ́на мУ́льтиплекс, вЕ́ритас У́на", "rules": ["x → [кс]", "l → мягкое [ль]"]}, {"id": 56, "latin": "Dúra lex, sed lex", "plain": "Dura lex, sed lex", "abbr": "", "ru": "закон суров, но это закон", "analogue": "", "dict": ["lex, legis f закон;", "durus, a, um суровый, жестокий"], "tr": "дУ́ра лекс, сед лекс", "rules": ["x → [кс]"]}, {"id": 57, "latin": "Dúra necéssĭtas", "plain": "Dura necessitas", "abbr": "", "ru": "жестокая необходимость", "analogue": "", "dict": ["necéssĭtas, ātis f необходимость;", "durus, a, um суровый, жестокий"], "tr": "дУ́ра нецЕ́сситас", "rules": ["c + e/i/ae → [ц]"]}, {"id": 58, "latin": "Elephántum ex músca fácis", "plain": "Elephantum ex musca facis", "abbr": "", "ru": "делаешь из мухи слона", "analogue": "", "dict": ["elephа́ntum , i m слон;", "musca, ae f муха;", "facio, feci, factum, ere делать;", "ex из, от (cum Abl.)"], "tr": "элефА́нтум экс мУ́ска фА́цис", "rules": ["c + e/i/ae → [ц]", "ph → [ф]", "x → [кс]"]}, {"id": 59, "latin": "Errā́re humā́num est", "plain": "Errare humanum est", "abbr": "", "ru": "человеку свойственно ошибаться", "analogue": "", "dict": ["erro, āvi, ātum, āre заблуждаться, ошибаться;", "humā́nus, a um человеческий;", "sum, fuī, esse принадлежать, быть присущим, свойственным"], "tr": "эррА́ре хумА́нум эст", "rules": ["h → [г/х придых.]"]}, {"id": 60, "latin": "Et cétĕra (etc.)", "plain": "Et cetera", "abbr": "etc.", "ru": "и так далее", "analogue": "", "dict": ["cétĕrus, a, um прочий"], "tr": "эт цЕ́тера", "rules": ["c + e/i/ae → [ц]"]}, {"id": 61, "latin": "Ex ánĭmo", "plain": "Ex animo", "abbr": "", "ru": "от души", "analogue": "", "dict": ["ánĭmus, i m душа;", "ex из, от (cum Abl.)"], "tr": "экс А́нимо", "rules": ["x → [кс]"]}, {"id": 62, "latin": "Ex líbris", "plain": "Ex libris", "abbr": "", "ru": "из книг", "analogue": "", "dict": ["liber, bri m книга;", "ex из, от (cum Abl.)"], "tr": "экс лИ́брис", "rules": ["x → [кс]"]}, {"id": 63, "latin": "Ex níhĭlo níhil fit", "plain": "Ex nihilo nihil fit", "abbr": "", "ru": "из ничего не происходит ничего", "analogue": "", "dict": ["níhĭlum (стяж. nīlum), ī n [nihil] ничто;", "nihil (стяж. nīl) n ничто, ничего;", "fīo, factus sum, fíĕri [pass. к facio] случаться, происходить, совершаться, бывать;", "ex из, от (cum Abl.)"], "tr": "экс нИ́хило нИ́хиль фит", "rules": ["h → [г/х придых.]", "x → [кс]", "l → мягкое [ль]"]}, {"id": 64, "latin": "Ex témpŏre", "plain": "Ex tempore", "abbr": "", "ru": "в то время", "analogue": "", "dict": ["témpus, ōris n время;", "ex из, от, для определения времени (cum Abl.)"], "tr": "экс тЕ́мпоре", "rules": ["x → [кс]"]}, {"id": 65, "latin": "Exémpli cáusa (e.c.)", "plain": "Exempli causa", "abbr": "e.c.", "ru": "ради (для) примера", "analogue": "например", "dict": ["Cа́usa (cum Gen.) по причине, для, ради, из-за;", "exémplum, i n пример"], "tr": "эксЕ́мпли кА́уза", "rules": ["au → [ау]", "s между гл. → [з]", "x → [кс]"]}, {"id": 66, "latin": "Exémpli grátĭa (e.g.)", "plain": "Exempli gratia", "abbr": "e.g.", "ru": "ради (для) примера", "analogue": "например", "dict": ["grа́tĭa ради, для (cum Gen.)", "exémplum, i n пример"], "tr": "эксЕ́мпли грА́циа", "rules": ["ti + гл. → [ци]", "x → [кс]"]}, {"id": 67, "latin": "Éxĭtus letā́lis", "plain": "Exitus letalis", "abbr": "", "ru": "летальный исход", "analogue": "", "dict": ["éxĭtus, us m исход;", "letā́lis , e летальный"], "tr": "Э́кситус летА́лис", "rules": ["x → [кс]"]}, {"id": 68, "latin": "Fac símĭle", "plain": "Fac simile", "abbr": "", "ru": "делай подобное", "analogue": "", "dict": ["fácĭo, feci, factum, ere делать;", "símĭlis, e похожий, подобный, сходный"], "tr": "фак сИ́миле", "rules": []}, {"id": 69, "latin": "Fácĭes Hippocrátĭca", "plain": "Facies Hippocratica", "abbr": "", "ru": "Гиппократтово лицо", "analogue": "лик умирающего", "dict": ["fа́cĭes , ēi  f лицо;", "Hippocrа́tĭcus, a, um Гиппократово"], "tr": "фА́циэс гиппокрА́тика", "rules": ["c + e/i/ae → [ц]", "h → [г/х придых.]"]}, {"id": 70, "latin": "Félix, qui, quod ámat, deféndere fórtĭter áudet", "plain": "Felix, qui, quod amat, defendere fortiter audet", "abbr": "", "ru": "счастлив тот, кто смело берет под свою защиту то, что любит", "analogue": "", "dict": ["felix, īcis счастливый;", "amo, āvi, ātum, āre любить;", "deféndo, fendi, fénsum, ere защищать, оборонять;", "audeo, ausus sum, ēre  отваживаться, дерзать, осмеливаться, сметь, решаться;", "quis, qua (quae), quid некто,", "нечто"], "tr": "фЕ́ликс, кви, квод А́мат, дефЕ́ндере фО́ртитер А́удет", "rules": ["au → [ау]", "qu → [кв]", "x → [кс]"]}, {"id": 71, "latin": "Fínis corṓnat ópus", "plain": "Finis coronat opus", "abbr": "", "ru": "конец венчает дело", "analogue": "конец – делу венец", "dict": ["finis, is m конец;", "corṓno, āvi, ātum, āre увенчивать;", "opus, eris n дело"], "tr": "фИ́нис корО́нат О́пус", "rules": []}, {"id": 72, "latin": "Fólĭo vérso (f.v.)", "plain": "Folio verso", "abbr": "f.v.", "ru": "на обороте листа", "analogue": "", "dict": ["fólĭum, i n листок;", "verto, vertī, versum, ere поворачивать"], "tr": "фО́лио вЕ́рсо", "rules": []}, {"id": 73, "latin": "Gravíssĭmum est impérĭum consuetúdĭnis", "plain": "Gravissimum est imperium consuetudinis", "abbr": "", "ru": "власть привычки очень тяжела", "analogue": "горбатого только могила исправит", "dict": ["gravíssĭmus, a, um наитяжелейший;", "sum,  fui, esse быть, существовать;", "impérĭum, i  n власть;", "consuetū́do, inis f привычка"], "tr": "гравИ́ссимум эст импЕ́риум консвэтУ́динис", "rules": ["su + гл. → [св]"]}, {"id": 74, "latin": "Gútta cávat lápĭdem non vi, sed sáepe cadéndo", "plain": "Gutta cavat lapidem non vi, sed saepe cadendo", "abbr": "", "ru": "капля долбит камень не силой, а частым падением", "analogue": "вода камень точит", "dict": ["gutta, ae f капля;", "cavo, āvi, ātum, āre выдалбливать", "lapis, idis m камень;", "vis, is f сила;", "sаepe часто, многократно;", "cado, cécĭdi, casū́rus, ere падать"], "tr": "гУ́тта кА́ват лА́пидем нон ви, сед сЭ́пе кадЕ́ндо", "rules": ["ae/oe → [э]"]}, {"id": 75, "latin": "Hábent súa fáta libélli", "plain": "Habent sua fata libelli", "abbr": "", "ru": "книги имеют свою судьбу", "analogue": "", "dict": ["hа́bĕo, ui, itum, ēre иметь;", "liber, bri m книга;", "fatum, i n судьба"], "tr": "хА́бент сУ́а фА́та либЕ́лли", "rules": ["h → [г/х придых.]"]}, {"id": 76, "latin": "Hómo natū́rae miníster et intérpres", "plain": "Homo naturae minister et interpres", "abbr": "", "ru": "Человек — служитель и истолкователь природы", "analogue": "", "dict": ["hómo, hómĭnis m человек;", "natū́ra, ae f природа; характер, натура;", "miníster, trī m слуга, служитель;", "intérpres, etis m, f толкователь, объяснитель"], "tr": "хО́мо натУ́рэ минИ́стер эт интЕ́рпрес", "rules": ["ae/oe → [э]", "h → [г/х придых.]"]}, {"id": 77, "latin": "Hómo propṓnit, sed déus dispṓnit", "plain": "Homo proponit, sed deus disponit", "abbr": "", "ru": "Человек предполагает, а Бог располагает", "analogue": "Восходит к Фоме Кемпийскому, источником для которого послужила Библия, Притчи Соломоновы. \"Сердце человека располагает его путь, но от Господа зависит направить стопы его\"", "dict": ["hómo, hómĭnis m человек;", "propṓno, pósŭī, pósĭtum, ere представлять, воображать;", "déus, déi m бог;", "dispṓno, pósŭī, pósĭtum, ere располагать, размещать"], "tr": "хО́мо пропО́нит, сед дЕ́ус диспО́нит", "rules": ["h → [г/х придых.]"]}, {"id": 78, "latin": "Hómo sápĭens", "plain": "Homo sapiens", "abbr": "", "ru": "Человек разумный", "analogue": "", "dict": ["hómo, hómĭnis m человек;", "sápĭеns, éntis мудрый, разумный"], "tr": "хО́мо сА́пиэнс", "rules": ["h → [г/х придых.]"]}, {"id": 79, "latin": "Hómo sum et humā́ni níhil a me aliḗnum púto", "plain": "Homo sum et humani nihil a me alienum puto", "abbr": "", "ru": "Я человек и считаю, что ничто человеческое мне не чуждо", "analogue": "", "dict": ["hómo, hómĭnis m человек;", "sum fuī, -, ésse быть, существовать;", "humā́nus, a, um человеческий, свойственный человеку;", "aliḗnus, a, um чужой;", "púto, putā́vī, putā́tum, āre размышлять, считать, думать;", "níhil (nil) ничто, ничего"], "tr": "хО́мо сум эт хумА́ни нИ́хиль а ме алиЭ́нум пУ́то", "rules": ["h → [г/х придых.]", "l → мягкое [ль]"]}, {"id": 80, "latin": "Honṓris cáusa (h.c.)", "plain": "Honoris causa", "abbr": "h.c.", "ru": "За заслуги; ради почёта", "analogue": "", "dict": ["Hónor, ṓris m честь, уважение;", "cáusa, ae f причина, повод"], "tr": "хонО́рис кА́уза", "rules": ["au → [ау]", "s между гл. → [з]", "h → [г/х придых.]"]}, {"id": 81, "latin": "Hygiḗna est amī́ca valetúdĭnis", "plain": "Hygiena est amica valetudinis", "abbr": "", "ru": "Гигиена – подруга здоровья", "analogue": "Чистота - залог здоровья", "dict": ["hygiḗna, ae f гигиена;", "sum, fui, -, esse быть, существовать;", "amī́ca, ae f приятельница, подруга;", "valеtū́do, inis f состояние здоровья"], "tr": "гигиЭ́на эст амИ́ка валетУ́динис", "rules": ["h → [г/х придых.]"]}, {"id": 82, "latin": "Ibī́dem (ibid.)", "plain": "Ibidem", "abbr": "ibid.", "ru": "Там же (про источник)", "analogue": "", "dict": [], "tr": "ибИ́дем", "rules": []}, {"id": 83, "latin": "Id est (i.e.)", "plain": "Id est", "abbr": "i.e.", "ru": "То есть", "analogue": "", "dict": ["sum, fuī, esse быть"], "tr": "ид эст", "rules": []}, {"id": 84, "latin": "Ídem (id.)", "plain": "Idem", "abbr": "id.", "ru": "Такое же Тот же (про автора)", "analogue": "", "dict": [], "tr": "И́дем", "rules": []}, {"id": 85, "latin": "Ignorántĭa non est arguméntum", "plain": "Ignorantia non est argumentum", "abbr": "", "ru": "Незнание — это не доказательство", "analogue": "Незнание закона не освобождает от ответственности", "dict": ["ignorántĭa, ae f незнание, неведение;", "arguméntum, ī n доказательство"], "tr": "игнорА́нциа нон эст аргумЕ́нтум", "rules": ["ti + гл. → [ци]"]}, {"id": 86, "latin": "Imā́go ánĭmi vúltus est", "plain": "Imago animi vultus est", "abbr": "", "ru": "Лицо есть изображение души", "analogue": "Глаза - зеркало души", "dict": ["imā́go, imágĭnis f образ, изображение;", "vúltus, ūs m глаза;", "ánĭmus, ī m дух; характер; ум, разум, мысль;", "sum, fui, -,  ésse быть, существовать;"], "tr": "имА́го А́ними вУ́льтус эст", "rules": ["l → мягкое [ль]"]}, {"id": 87, "latin": "In fólĭo", "plain": "In folio", "abbr": "", "ru": "В листе; Фолиант (Формат издания, при котором размер страницы равен ½ бумажного листа)", "analogue": "", "dict": ["fólĭum, ī n лист;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "ин фО́лио", "rules": []}, {"id": 88, "latin": "In óptĭma fórma", "plain": "In optima forma", "abbr": "", "ru": "В наилучшей форме (лучшем виде)", "analogue": "", "dict": ["óptĭmus, a, um", "хороший, добрый;", "fórma, ae f форма, вид;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "ин О́птима фО́рма", "rules": []}, {"id": 89, "latin": "In sáltu úno dúos ápros cápĕre", "plain": "In saltu uno duos apros capere", "abbr": "", "ru": "В один прыжок поймать двух вепрей", "analogue": "Одним выстрелом убить двух зайцев", "dict": ["únus, a, um один;", "sáltus, us m скачок, прыжок; dúo, dúae, dúo два, две, два;", "áper, ápri m кабан, вепрь;", "cápĭo, cḗpī, cáptum, ere брать;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "ин сА́льту У́но дУ́ос А́прос кА́пере", "rules": ["l → мягкое [ль]"]}, {"id": 90, "latin": "In vestiméntis non est sapiéntĭa méntis", "plain": "In vestimentis non est sapientia mentis", "abbr": "", "ru": "Мудрость ума заключается не в одеждах.", "analogue": "Встречают по одежке, провожают по уму", "dict": ["vestiméntum, i n одежда, платье;", "sum, fui, -, ésse быть;", "sapiéntĭa, ae f мудрость;", "mens, méntis, f ум;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "ин вестимЕ́нтис нон эст сапиЭ́нциа мЕ́нтис", "rules": ["ti + гл. → [ци]"]}, {"id": 91, "latin": "In víno véritas", "plain": "In vino veritas", "abbr": "", "ru": "Истина в вине", "analogue": "", "dict": ["vínum, ī n вино;", "vérĭtas, ā́tis f истина, правда;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "ин вИ́но вЕ́ритас", "rules": []}, {"id": 92, "latin": "In vítro", "plain": "In vitro", "abbr": "", "ru": "В стекле (в пробирке)", "analogue": "", "dict": ["vı́trum ī n стекло;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "ин вИ́тро", "rules": []}, {"id": 93, "latin": "In vívo", "plain": "In vivo", "abbr": "", "ru": "[Эксперимент] в (на) живом организме", "analogue": "", "dict": ["vívum, ī n живое;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "ин вИ́во", "rules": []}, {"id": 94, "latin": "Ínter álĭa", "plain": "Inter alia", "abbr": "", "ru": "Между прочим", "analogue": "", "dict": ["álĭus, a, ud другой (из многих);", "inter между, среди (cum Acc.)"], "tr": "И́нтер А́лиа", "rules": []}, {"id": 95, "latin": "Ínvĭa est in medicī́na vía síne língua Latī́na", "plain": "Invia est in medicina via sine lingua Latina", "abbr": "", "ru": "Непроходим путь в медицине без латинского языка", "analogue": "", "dict": ["ínvĭus, a, um непроходимый;", "lı́ngua, ae f язык;", "sum, fui, -, ésse быть, существовать;", "medicī́na, ae f врачебная наука, медицина;", "vı́a, ae f дорога, путь;", "Latī́nus, a, um латинский;", "in в, на (cum Acc. на вопрос «куда?»; cum Abl. на вопрос «где?»)"], "tr": "И́нвиа эст ин медицИ́на вИ́а сИ́не лИ́нгва латИ́на", "rules": ["c + e/i/ae → [ц]", "ngu + гл. → [нгв]"]}, {"id": 96, "latin": "Jácta álĕa est", "plain": "Jacta alea est", "abbr": "", "ru": "Жребий брошен", "analogue": "Мосты сожжены", "dict": ["jácĭo, jécī, jáctum, ere бросать;", "álĕa, ae f жребий, игральная кость;", "sum, fui, -, ésse быть, существовать;"], "tr": "Я́кта А́леа эст", "rules": ["j → [й]"]}, {"id": 97, "latin": "Jus géntĭum", "plain": "Jus gentium", "abbr": "", "ru": "1.Право народов 2.Международное право", "analogue": "", "dict": ["géns, géntis f род, племя, народ;", "jus, júris n право, закон"], "tr": "юс гЕ́нциум", "rules": ["ti + гл. → [ци]", "j → [й]"]}, {"id": 98, "latin": "Lábor est étĭam ípse volúptas", "plain": "Labor est etiam ipse voluptas", "abbr": "", "ru": "Труд уже сам по себе — наслаждение", "analogue": "", "dict": ["lábor, ōris m работа, труд; трудность;", "sum, fui, -, ésse быть, существовать;", "ípse a, um сам;", "volúptas, ātis f удовольствие, наслаждение"], "tr": "лА́бор эст Э́циам И́псе волУ́птас", "rules": ["ti + гл. → [ци]"]}, {"id": 99, "latin": "Lápsus línguae", "plain": "Lapsus linguae", "abbr": "", "ru": "Ошибка языка (Оговорка)", "analogue": "", "dict": ["lápsus, us m ошибка, ложный шаг;", "lı́ngua, ae f язык"], "tr": "лА́псус лИ́нгвэ", "rules": ["ae/oe → [э]", "ngu + гл. → [нгв]"]}, {"id": 100, "latin": "Lápsus memórĭae", "plain": "Lapsus memoriae", "abbr": "", "ru": "Ошибка памяти", "analogue": "", "dict": ["lápsus, us m ошибка, ложный шаг;", "memórĭa, ae f память, способность запоминания"], "tr": "лА́псус мемО́риэ", "rules": ["ae/oe → [э]"]}];
 
-    const STORAGE_KEY = 'latin_aphorisms_100_v1';
-    const DEFAULT_STATE = {
-      status: {},   // id -> 'mastered' | 'review'
-      starred: {},  // id -> true
-      streak: 0,
-      laVoiceMode: 'auto',
-      showStress: true
-    };
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { ...DEFAULT_STATE };
-        const parsed = JSON.parse(raw);
-        return {
-          ...DEFAULT_STATE,
-          ...parsed,
-          status: parsed.status || {},
-          starred: parsed.starred || {}
-        };
-      } catch (e) {
-        return { ...DEFAULT_STATE };
-      }
-    }
+    const stateLoad = LatinState.loadState();
+    const saved = stateLoad.state;
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          status: app.status,
-          starred: app.starred,
-          streak: app.streak,
-          laVoiceMode: app.laVoiceMode,
-          showStress: app.showStress
-        }));
-      } catch (e) {}
+      const res = LatinState.saveState(app);
+      app.storagePersistent = res.persistent;
+      return res;
     }
 
-    const saved = loadState();
     const app = {
-      tab: 'learn',         // DEFAULT: Study/Learn mode first!
-      range: '1-20',        // Start with a manageable first block (1-20) or all? Let's start with 'all' so all 100 are visible immediately, or '1-20'? 'all' with easy 1-click blocks!
-      shuffle: true,
+      tab: saved.tab,
+      range: saved.range,
+      shuffle: saved.shuffle,
       deck: [],
-      examIdx: 0,
+      examIdx: saved.examIdx,
+      examItemId: saved.examItemId,
       examRevealed: false,
-      promptMode: 'both',
-      timerSec: 0,
+      promptMode: saved.promptMode,
+      timerSec: saved.timerSec,
       timerHandle: null,
 
-      practiceMode: 'cards', // 'cards' | 'tiles' | 'type'
-      cardIdx: 0,
+      practiceMode: saved.practiceMode,
+      cardIdx: saved.cardIdx,
+      cardItemId: saved.cardItemId,
       cardFlipped: false,
-      cardDir: 'rula',
+      cardDir: saved.cardDir,
 
-      builderIdx: 0,
+      builderIdx: saved.builderIdx,
+      builderItemId: saved.builderItemId,
       builderSelected: [],
       builderBank: [],
+
+      learnHideLatin: saved.learnHideLatin,
+      learnHideRu: saved.learnHideRu,
+      learnHideDict: saved.learnHideDict,
+      learnSearch: saved.learnSearch,
+      learnRevealedIds: saved.learnRevealedIds || {},
+      scrollY: saved.scrollY || 0,
+      lastLearnId: saved.lastLearnId || null,
+      theme: saved.theme || 'light',
+      storagePersistent: stateLoad.persistent,
+      isInitializing: true,
 
       status: saved.status,
       starred: saved.starred,
@@ -594,7 +701,64 @@
       showStress: saved.showStress,
       voices: []
     };
-    app.range = 'all';
+
+    function applyTheme(theme) {
+      app.theme = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = app.theme;
+      const btn = document.getElementById('btn-toggle-theme');
+      const icon = document.getElementById('theme-icon');
+      if (btn) btn.setAttribute('aria-pressed', String(app.theme === 'dark'));
+      if (icon) icon.textContent = app.theme === 'dark' ? '☀️' : '🌙';
+    }
+
+    function syncControlsFromState() {
+      applyTheme(app.theme);
+      document.getElementById('opt-show-stress').checked = app.showStress;
+      document.getElementById('opt-prompt-mode').value = app.promptMode;
+      document.getElementById('opt-timer').value = String(app.timerSec);
+      document.getElementById('set-la-voice-mode').value = app.laVoiceMode;
+      document.getElementById('shuffle-label').textContent = app.shuffle ? 'Вперемешку' : 'По порядку';
+      document.getElementById('learn-search').value = app.learnSearch;
+      document.getElementById('learn-hide-latin').checked = app.learnHideLatin;
+      document.getElementById('learn-hide-ru').checked = app.learnHideRu;
+      document.getElementById('learn-hide-dict').checked = app.learnHideDict;
+
+      document.documentElement.dataset.hideLatin = app.learnHideLatin ? '1' : '0';
+      document.documentElement.dataset.hideRu = app.learnHideRu ? '1' : '0';
+      document.documentElement.dataset.hideDict = app.learnHideDict ? '1' : '0';
+
+      document.getElementById('card-dir-rula').classList.toggle('is-active', app.cardDir === 'rula');
+      document.getElementById('card-dir-laru').classList.toggle('is-active', app.cardDir === 'laru');
+      document.querySelectorAll('#range-pills .seg-btn').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.range === app.range);
+      });
+
+      const barLatin = document.getElementById('bar-toggle-latin');
+      const barRu = document.getElementById('bar-toggle-ru');
+      const barDict = document.getElementById('bar-toggle-dict');
+      const barResetPeeks = document.getElementById('bar-reset-peeks');
+      if (barLatin) {
+        barLatin.classList.toggle('is-active', app.learnHideLatin);
+        barLatin.setAttribute('aria-pressed', String(app.learnHideLatin));
+        barLatin.textContent = app.learnHideLatin ? '🙈 Латынь скрыта' : '👁 Латынь';
+      }
+      if (barRu) {
+        barRu.classList.toggle('is-active', app.learnHideRu);
+        barRu.setAttribute('aria-pressed', String(app.learnHideRu));
+        barRu.textContent = app.learnHideRu ? '🙈 Перевод скрыт' : '👁 Перевод';
+      }
+      if (barDict) {
+        barDict.classList.toggle('is-active', app.learnHideDict);
+        barDict.setAttribute('aria-pressed', String(app.learnHideDict));
+        barDict.textContent = app.learnHideDict ? '🙈 Разбор скрыт' : '👁 Разбор';
+      }
+      if (barResetPeeks) {
+        const hasPeeks = Object.keys(app.learnRevealedIds || {}).length > 0 && (app.learnHideLatin || app.learnHideRu);
+        barResetPeeks.classList.toggle('hidden', !hasPeeks);
+      }
+      const warnEl = document.getElementById('storage-warning');
+      if (warnEl) warnEl.classList.toggle('hidden', app.storagePersistent);
+    }
 
     const RANGE_LABELS = {
       'all': 'Все 100',
@@ -709,13 +873,7 @@
     }
 
     function normalizeLatin(str) {
-      return str
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/[.,;:!?–—\-()=]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+      return LatinState.normalizeLatin(str);
     }
 
     function shuffleArray(arr) {
@@ -741,25 +899,39 @@
 
     function applyRange(newRange, notify = true) {
       app.range = newRange;
+      app.scrollY = 0;
+      app.lastLearnId = null;
       document.querySelectorAll('#range-pills .seg-btn').forEach(b => {
         b.classList.toggle('is-active', b.dataset.range === app.range);
       });
       updateStats();
-      rebuildDeck();
+      rebuildDeck({ preservePosition: false });
+      saveState();
+      if (app.tab === 'learn') window.scrollTo(0, 0);
       if (notify) {
         const label = RANGE_LABELS[app.range] || app.range;
         showToast(`${label}: ${app.deck.length} шт.`);
       }
     }
 
-    function rebuildDeck() {
+    function rebuildDeck(options = {}) {
+      const preservePosition = options.preservePosition !== false;
       const filtered = filterByRange(APHORISMS, app.range);
       app.deck = (app.tab === 'learn' || !app.shuffle) ? filtered : shuffleArray(filtered);
-      app.examIdx = 0;
+      if (preservePosition) {
+        app.examIdx = LatinState.resolveDeckIndex(app.deck, app.examItemId, app.examIdx);
+        app.cardIdx = LatinState.resolveDeckIndex(app.deck, app.cardItemId, app.cardIdx);
+        app.builderIdx = LatinState.resolveDeckIndex(app.deck, app.builderItemId, app.builderIdx);
+      } else {
+        app.examIdx = 0;
+        app.examItemId = app.deck[0] ? app.deck[0].id : null;
+        app.cardIdx = 0;
+        app.cardItemId = app.deck[0] ? app.deck[0].id : null;
+        app.builderIdx = 0;
+        app.builderItemId = app.deck[0] ? app.deck[0].id : null;
+      }
       app.examRevealed = false;
-      app.cardIdx = 0;
       app.cardFlipped = false;
-      app.builderIdx = 0;
       document.getElementById('deck-count').textContent = filtered.length + ' фраз';
       renderCurrentTab();
     }
@@ -830,23 +1002,17 @@
 
     // --- TAB 1: LEARN (УЧИТЬ) ---
     function renderLearn() {
-      const q = document.getElementById('learn-search').value.trim().toLowerCase();
-      const hideLatin = document.getElementById('learn-hide-latin').checked;
+      const q = app.learnSearch || '';
+      const hideLatin = !!app.learnHideLatin;
+      const hideRu = !!app.learnHideRu;
+      const hideDict = !!app.learnHideDict;
 
       const base = filterByRange(APHORISMS, app.range);
-      const filtered = base.filter(it => {
-        if (!q) return true;
-        return String(it.id) === q ||
-          it.plain.toLowerCase().includes(q) ||
-          it.ru.toLowerCase().includes(q) ||
-          it.analogue.toLowerCase().includes(q) ||
-          it.tr.toLowerCase().includes(q) ||
-          it.dict.join(' ').toLowerCase().includes(q);
-      });
+      const filtered = base.filter(it => LatinState.matchesSearch(it, q));
 
       const container = document.getElementById('learn-container');
       if (!filtered.length) {
-        container.innerHTML = '<div class="bg-white border border-[#E6E0D6] rounded-2xl p-8 text-center text-sm text-[#5F6878]">В этом фильтре пока пусто. Выбери другой блок выше.</div>';
+        container.innerHTML = '<div class="bg-white border border-[#E6E0D6] rounded-2xl p-8 text-center text-sm text-[#5F6878]">В этом фильтре пока пусто. Выбери другой блок выше или очисти поиск.</div>';
         return;
       }
 
@@ -854,9 +1020,12 @@
         const st = app.status[it.id];
         const star = !!app.starred[it.id];
         const mastered = st === 'mastered';
+        const isPeeked = !!app.learnRevealedIds[it.id];
+        const latinMasked = hideLatin && !isPeeked;
+        const ruMasked = hideRu && !isPeeked;
 
         return `
-          <article class="bg-white border ${mastered ? 'border-emerald-200' : 'border-[#E6E0D6]'} rounded-2xl p-4 shadow-2xs">
+          <article data-item-id="${it.id}" class="bg-white border ${mastered ? 'border-emerald-200' : 'border-[#E6E0D6]'} rounded-2xl p-4 shadow-2xs">
             <!-- Top line: number + actions -->
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-2">
@@ -864,13 +1033,13 @@
                 ${it.abbr ? `<span class="px-1.5 py-0.5 rounded bg-[#FAF8F5] border border-[#E6E0D6] text-[11px] font-mono text-[#5F6878]">${escapeHtml(it.abbr)}</span>` : ''}
               </div>
               <div class="flex items-center gap-1.5">
-                <button type="button" data-learn-speak="${it.id}" title="Послушать латынь"
+                <button type="button" data-learn-speak="${it.id}" title="Послушать латынь" aria-label="Послушать латынь #${it.id}"
                   class="px-2.5 py-1.5 rounded-lg bg-[#1E2430] hover:bg-[#2F3747] text-white text-xs font-medium transition">🔊</button>
-                <button type="button" data-learn-slow="${it.id}" title="Медленно"
+                <button type="button" data-learn-slow="${it.id}" title="Медленно" aria-label="Послушать медленно #${it.id}"
                   class="px-2 py-1.5 rounded-lg bg-[#FAF8F5] hover:bg-[#F0EBE2] border border-[#E6E0D6] text-xs transition">🐢</button>
-                <button type="button" data-learn-star="${it.id}" title="В трудные"
+                <button type="button" data-learn-star="${it.id}" title="В трудные" aria-pressed="${star}"
                   class="px-2.5 py-1.5 rounded-lg border text-xs transition ${star ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-[#E6E0D6] bg-white text-[#5F6878]'}">${star ? '★' : '☆'}</button>
-                <button type="button" data-learn-done="${it.id}"
+                <button type="button" data-learn-done="${it.id}" aria-pressed="${mastered}"
                   class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition ${
                     mastered
                       ? 'bg-emerald-600 text-white border-emerald-600'
@@ -880,20 +1049,37 @@
             </div>
 
             <!-- Russian meaning (what the professor says) -->
-            <div class="text-base sm:text-lg font-bold text-[#1E2430] leading-snug">${escapeHtml(it.ru)}</div>
-            ${it.analogue ? `<div class="text-xs sm:text-sm text-[#5F6878] italic mt-0.5">Аналог: ${escapeHtml(it.analogue)}</div>` : ''}
+            ${ruMasked ? `
+              <button type="button" data-peek-id="${it.id}" aria-expanded="false"
+                class="w-full text-left px-3 py-2.5 rounded-xl bg-[#FAF8F5] border border-dashed border-[#D6CEC2] text-xs font-medium text-[#5F6878] hover:border-[#8B2635] transition">
+                🙈 Перевод скрыт — нажми, чтобы проверить себя
+              </button>
+            ` : `
+              <div ${hideRu ? `data-peek-id="${it.id}" class="cursor-pointer"` : ''}>
+                <div class="text-base sm:text-lg font-bold text-[#1E2430] leading-snug">${escapeHtml(it.ru)}</div>
+                ${it.analogue ? `<div class="text-xs sm:text-sm text-[#5F6878] italic mt-0.5">Аналог: ${escapeHtml(it.analogue)}</div>` : ''}
+              </div>
+            `}
 
             <!-- Latin + Transcription block -->
-            <div class="mt-2.5 p-3 rounded-xl bg-[#FAF8F5] border border-[#EDE8DF] ${hideLatin ? 'blur-sm hover:blur-none transition cursor-pointer select-none' : ''}" title="${hideLatin ? 'Нажми или наведи, чтобы увидеть латынь' : ''}">
-              <div class="font-latin text-xl sm:text-2xl font-semibold text-[#1E2430] leading-snug">${escapeHtml(getLatinDisplay(it))}</div>
-              <div class="mt-1 text-sm text-[#5F6878] font-medium">[${formatTranscription(it.tr)}]</div>
-              ${it.rules.length ? `
-                <div class="mt-2 flex flex-wrap gap-1">
-                  ${it.rules.map(r => `<span class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-[11px] font-medium text-amber-900">${escapeHtml(r)}</span>`).join('')}
-                </div>` : ''}
-            </div>
+            ${latinMasked ? `
+              <button type="button" data-peek-id="${it.id}" aria-expanded="false"
+                class="mt-2.5 w-full text-left p-3 rounded-xl bg-[#FAF8F5] border border-dashed border-[#D6CEC2] text-xs sm:text-sm font-medium text-[#5F6878] hover:border-[#8B2635] transition flex items-center justify-between gap-2">
+                <span>🙈 Латынь и чтение скрыты — нажми, чтобы показать</span>
+                <span class="text-[11px] opacity-75">Проверить</span>
+              </button>
+            ` : `
+              <div class="mt-2.5 p-3 rounded-xl bg-[#FAF8F5] border border-[#EDE8DF] ${hideLatin ? 'cursor-pointer ring-1 ring-[#8B2635]/20' : ''}" ${hideLatin ? `data-peek-id="${it.id}" title="Нажми, чтобы снова скрыть"` : ''}>
+                <div class="font-latin text-xl sm:text-2xl font-semibold text-[#1E2430] leading-snug">${escapeHtml(getLatinDisplay(it))}</div>
+                <div class="mt-1 text-sm text-[#5F6878] font-medium">[${formatTranscription(it.tr)}]</div>
+                ${it.rules.length ? `
+                  <div class="mt-2 flex flex-wrap gap-1">
+                    ${it.rules.map(r => `<span class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-[11px] font-medium text-amber-900">${escapeHtml(r)}</span>`).join('')}
+                  </div>` : ''}
+              </div>
+            `}
 
-            ${it.dict.length ? `
+            ${(!hideDict && it.dict.length) ? `
               <details class="mt-2.5">
                 <summary class="text-xs font-medium text-[#5F6878] cursor-pointer hover:text-[#1E2430] select-none">Словарный разбор</summary>
                 <ul class="mt-1.5 text-xs text-[#1E2430] space-y-0.5 pl-1">
@@ -956,6 +1142,7 @@
 
       if (app.examIdx >= app.deck.length) app.examIdx = 0;
       const item = app.deck[app.examIdx];
+      app.examItemId = item.id;
       app.examRevealed = false;
 
       document.getElementById('exam-num').textContent = '#' + item.id;
@@ -1074,6 +1261,7 @@
       if (app.cardIdx >= app.deck.length) app.cardIdx = 0;
       if (app.cardIdx < 0) app.cardIdx = app.deck.length - 1;
       const item = app.deck[app.cardIdx];
+      app.cardItemId = item.id;
 
       document.getElementById('card-pos').textContent = `${app.cardIdx + 1} / ${app.deck.length}`;
       document.getElementById('fc-num').textContent = '#' + item.id;
@@ -1130,6 +1318,7 @@
       if (app.builderIdx >= app.deck.length) app.builderIdx = 0;
       if (app.builderIdx < 0) app.builderIdx = app.deck.length - 1;
       const item = app.deck[app.builderIdx];
+      app.builderItemId = item.id;
 
       document.getElementById('b-pos').textContent = `${app.builderIdx + 1} / ${app.deck.length}`;
       document.getElementById('b-num').textContent = '#' + item.id;
@@ -1301,9 +1490,42 @@
       }).join('');
     }
 
+    // --- Scroll & Visibility Persistence ---
+    function captureLearnPosition() {
+      if (app.tab !== 'learn') return;
+      app.scrollY = Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0));
+      const header = document.querySelector('header');
+      const offset = header ? header.getBoundingClientRect().bottom + 12 : 120;
+      const cards = document.querySelectorAll('#learn-container article[data-item-id]');
+      let anchorId = null;
+      for (const card of cards) {
+        const rect = card.getBoundingClientRect();
+        if (rect.bottom >= offset) {
+          anchorId = Number(card.dataset.itemId);
+          break;
+        }
+      }
+      if (anchorId) app.lastLearnId = anchorId;
+    }
+
+    function restoreLearnPosition() {
+      if (app.tab !== 'learn') return;
+      const targetY = app.scrollY || 0;
+      const anchorId = app.lastLearnId;
+      requestAnimationFrame(() => {
+        if (targetY > 0) {
+          window.scrollTo(0, targetY);
+        } else if (anchorId) {
+          const el = document.querySelector(`#learn-container article[data-item-id="${anchorId}"]`);
+          if (el) el.scrollIntoView({ block: 'start' });
+        }
+      });
+    }
+
     // --- Tab Switching ---
-    function switchTab(tab) {
+    function switchTab(tab, options = {}) {
       stopExamTimer();
+      const prevTab = app.tab;
       app.tab = tab;
       document.querySelectorAll('.nav-tab').forEach(btn => {
         btn.classList.toggle('is-active', btn.dataset.tab === tab);
@@ -1313,6 +1535,8 @@
       });
       const showFilters = (tab !== 'phonetics');
       document.getElementById('shared-filters').classList.toggle('hidden', !showFilters);
+      const floatingBar = document.getElementById('floating-learn-bar');
+      if (floatingBar) floatingBar.classList.toggle('hidden', tab !== 'learn');
       const shuffleBtn = document.getElementById('btn-shuffle');
       if (tab === 'exam' || tab === 'practice') {
         shuffleBtn.classList.remove('hidden');
@@ -1321,7 +1545,11 @@
         shuffleBtn.classList.add('hidden');
         shuffleBtn.classList.remove('flex');
       }
-      rebuildDeck();
+      rebuildDeck({ preservePosition: true });
+      if (!options.skipSave) saveState();
+      if (tab === 'learn' && prevTab !== 'learn' && !options.skipScrollTop) {
+        restoreLearnPosition();
+      }
     }
 
     function renderCurrentTab() {
@@ -1333,7 +1561,15 @@
 
     // --- Event Listeners ---
     document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      btn.addEventListener('click', () => {
+        if (app.tab === 'learn') captureLearnPosition();
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+      applyTheme(app.theme === 'dark' ? 'light' : 'dark');
+      saveState();
     });
 
     document.getElementById('range-pills').addEventListener('click', e => {
@@ -1351,14 +1587,51 @@
     document.getElementById('btn-shuffle').addEventListener('click', () => {
       app.shuffle = !app.shuffle;
       document.getElementById('shuffle-label').textContent = app.shuffle ? 'Вперемешку' : 'По порядку';
-      rebuildDeck();
+      rebuildDeck({ preservePosition: false });
+      saveState();
       showToast(app.shuffle ? 'Порядок: вперемешку' : 'Порядок: по номерам');
     });
 
+    function setLearnHideMode(field, value) {
+      app[field] = !!value;
+      if (field === 'learnHideLatin' || field === 'learnHideRu') {
+        app.learnRevealedIds = {};
+      }
+      syncControlsFromState();
+      saveState();
+      renderLearn();
+    }
+
     // Learn listeners
-    document.getElementById('learn-search').addEventListener('input', renderLearn);
-    document.getElementById('learn-hide-latin').addEventListener('change', renderLearn);
-    document.getElementById('btn-start-exam-from-learn').addEventListener('click', () => switchTab('exam'));
+    document.getElementById('learn-search').addEventListener('input', e => {
+      app.learnSearch = e.target.value;
+      saveState();
+      renderLearn();
+    });
+    document.getElementById('learn-hide-latin').addEventListener('change', e => setLearnHideMode('learnHideLatin', e.target.checked));
+    document.getElementById('learn-hide-ru').addEventListener('change', e => setLearnHideMode('learnHideRu', e.target.checked));
+    document.getElementById('learn-hide-dict').addEventListener('change', e => setLearnHideMode('learnHideDict', e.target.checked));
+
+    document.getElementById('bar-toggle-latin').addEventListener('click', () => setLearnHideMode('learnHideLatin', !app.learnHideLatin));
+    document.getElementById('bar-toggle-ru').addEventListener('click', () => setLearnHideMode('learnHideRu', !app.learnHideRu));
+    document.getElementById('bar-toggle-dict').addEventListener('click', () => setLearnHideMode('learnHideDict', !app.learnHideDict));
+    document.getElementById('bar-reset-peeks').addEventListener('click', () => {
+      app.learnRevealedIds = {};
+      syncControlsFromState();
+      saveState();
+      renderLearn();
+    });
+    document.getElementById('bar-scroll-top').addEventListener('click', () => {
+      app.scrollY = 0;
+      app.lastLearnId = null;
+      saveState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('btn-start-exam-from-learn').addEventListener('click', () => {
+      captureLearnPosition();
+      switchTab('exam');
+    });
     document.getElementById('learn-container').addEventListener('click', e => {
       const spBtn = e.target.closest('[data-learn-speak]');
       if (spBtn) {
@@ -1389,6 +1662,16 @@
         saveState();
         updateStats();
         renderLearn();
+        return;
+      }
+      const peekEl = e.target.closest('[data-peek-id]');
+      if (peekEl) {
+        const id = Number(peekEl.dataset.peekId);
+        if (app.learnRevealedIds[id]) delete app.learnRevealedIds[id];
+        else app.learnRevealedIds[id] = true;
+        syncControlsFromState();
+        saveState();
+        renderLearn();
       }
     });
 
@@ -1405,10 +1688,12 @@
     });
     document.getElementById('opt-prompt-mode').addEventListener('change', e => {
       app.promptMode = e.target.value;
+      saveState();
       renderExam();
     });
     document.getElementById('opt-timer').addEventListener('change', e => {
       app.timerSec = Number(e.target.value) || 0;
+      saveState();
       if (!app.examRevealed) startExamTimer();
     });
     document.getElementById('exam-hint-letters').addEventListener('click', () => {
@@ -1457,14 +1742,17 @@
     // Practice sub-mode listeners
     document.getElementById('pmode-cards').addEventListener('click', () => {
       app.practiceMode = 'cards';
+      saveState();
       renderPractice();
     });
     document.getElementById('pmode-tiles').addEventListener('click', () => {
       app.practiceMode = 'tiles';
+      saveState();
       renderPractice();
     });
     document.getElementById('pmode-type').addEventListener('click', () => {
       app.practiceMode = 'type';
+      saveState();
       renderPractice();
     });
 
@@ -1474,6 +1762,7 @@
       app.cardFlipped = false;
       document.getElementById('card-dir-rula').classList.add('is-active');
       document.getElementById('card-dir-laru').classList.remove('is-active');
+      saveState();
       renderFlashcard();
     });
     document.getElementById('card-dir-laru').addEventListener('click', () => {
@@ -1481,6 +1770,7 @@
       app.cardFlipped = false;
       document.getElementById('card-dir-laru').classList.add('is-active');
       document.getElementById('card-dir-rula').classList.remove('is-active');
+      saveState();
       renderFlashcard();
     });
     document.getElementById('fc-surface').addEventListener('click', () => {
@@ -1492,10 +1782,10 @@
       renderFlashcard();
     });
     document.getElementById('fc-prev').addEventListener('click', () => {
-      app.cardIdx--; app.cardFlipped = false; renderFlashcard();
+      app.cardIdx--; app.cardFlipped = false; renderFlashcard(); saveState();
     });
     document.getElementById('fc-next').addEventListener('click', () => {
-      app.cardIdx++; app.cardFlipped = false; renderFlashcard();
+      app.cardIdx++; app.cardFlipped = false; renderFlashcard(); saveState();
     });
     document.getElementById('fc-speak-la').addEventListener('click', () => {
       if (app.deck[app.cardIdx]) speakLatin(app.deck[app.cardIdx], false);
@@ -1579,10 +1869,10 @@
       showBuilderFeedback(false, document.getElementById('b-input').value, item);
     });
     document.getElementById('b-prev').addEventListener('click', () => {
-      app.builderIdx--; renderBuilder();
+      app.builderIdx--; renderBuilder(); saveState();
     });
     document.getElementById('b-next').addEventListener('click', () => {
-      app.builderIdx++; renderBuilder();
+      app.builderIdx++; renderBuilder(); saveState();
     });
 
     // Phonetics audio
@@ -1662,10 +1952,46 @@
       }
     });
 
-    // Init
-    document.getElementById('opt-show-stress').checked = app.showStress;
+    // Persist scroll & mode across tab hide, BFCache, and browser close/reopen
+    let scrollSaveTimer = null;
+    window.addEventListener('scroll', () => {
+      if (app.isInitializing || app.tab !== 'learn') return;
+      clearTimeout(scrollSaveTimer);
+      scrollSaveTimer = setTimeout(() => {
+        captureLearnPosition();
+        saveState();
+      }, 200);
+    }, { passive: true });
+
+    function flushBeforeLeave() {
+      captureLearnPosition();
+      saveState();
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        flushBeforeLeave();
+      } else if (document.visibilityState === 'visible') {
+        syncControlsFromState();
+      }
+    });
+    window.addEventListener('pagehide', flushBeforeLeave);
+    window.addEventListener('beforeunload', flushBeforeLeave);
+    window.addEventListener('pageshow', e => {
+      if (e.persisted) {
+        syncControlsFromState();
+        renderCurrentTab();
+      }
+    });
+
+    // Init (restore saved mode, filters, and position before user interaction)
+    syncControlsFromState();
     updateStats();
-    switchTab('learn');
+    switchTab(app.tab, { skipSave: true, skipScrollTop: true });
+    restoreLearnPosition();
+    app.isInitializing = false;
+    if (stateLoad.migratedFrom) {
+      showToast('Прогресс перенесён в новую версию');
+    }
   </script>
 </body>
 </html>
