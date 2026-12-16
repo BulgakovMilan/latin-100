@@ -11,16 +11,21 @@
   const LEGACY_STORAGE_KEY = 'latin_aphorisms_100_v1';
   const SCHEMA_VERSION = 2;
 
-  const VALID_TABS = new Set(['learn', 'exam', 'practice', 'phonetics']);
+  const VALID_TABS = new Set(['learn', 'exam', 'practice', 'gaudeamus', 'phonetics']);
+  const VALID_SEMESTERS = new Set(['sem1', 'sem2', 'all']);
   const VALID_THEMES = new Set(['light', 'dark']);
   const VALID_VOICE_MODES = new Set(['auto', 'ru-tr', 'de', 'it']);
+  const VALID_TTS_RATES = new Set([0.65, 0.9, 1.05]);
   const VALID_PROMPT_MODES = new Set(['both', 'ru', 'analogue']);
   const VALID_TIMERS = new Set([0, 7, 12, 20]);
   const VALID_PRACTICE_MODES = new Set(['cards', 'tiles', 'type']);
   const VALID_CARD_DIRS = new Set(['rula', 'laru']);
+  const VALID_GAUD_MODES = new Set(['read', 'hide-ru', 'train-la']);
   const VALID_RANGES = new Set([
-    'all', '1-20', '21-40', '41-60', '61-80', '81-100',
-    'unmastered', 'starred'
+    'all',
+    '1-20', '21-40', '41-60', '61-80', '81-100',
+    '101-120', '121-140', '141-160', '161-180', '181-200', '201-215',
+    'extra-216', 'unmastered', 'review', 'starred'
   ]);
 
   function createDefaultState() {
@@ -29,11 +34,15 @@
       status: {},
       starred: {},
       streak: 0,
-      laVoiceMode: 'auto',
+      laVoiceMode: 'ru-tr',
+      ttsRate: 0.9,
+      autoSpeak: false,
       showStress: true,
       theme: 'light',
       tab: 'learn',
+      semester: 'all',
       range: 'all',
+      includeExtra216: false,
       shuffle: true,
       promptMode: 'both',
       timerSec: 0,
@@ -52,6 +61,11 @@
       cardItemId: null,
       builderIdx: 0,
       builderItemId: null,
+      gaudMode: 'read',
+      gaudShowStress: true,
+      gaudActiveStanza: 0,
+      gaudStanzaStatus: {},
+      gaudRevealedLines: {},
       updatedAt: null
     };
   }
@@ -100,11 +114,11 @@
     return out;
   }
 
-  function sanitizeBoolMap(raw) {
+  function sanitizeBoolMap(raw, keyPattern = /^\d+$/) {
     const out = {};
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
     for (const [k, v] of Object.entries(raw)) {
-      if (v === true && /^\d+$/.test(String(k))) {
+      if (v === true && keyPattern.test(String(k))) {
         out[String(k)] = true;
       }
     }
@@ -123,21 +137,27 @@
     return n > 0 ? n : null;
   }
 
-  function sanitizeState(raw) {
+  function sanitizeState(raw, isV1Migration = false) {
     const def = createDefaultState();
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return def;
 
     const timerCandidate = Number(raw.timerSec);
+    const rateCandidate = Number(raw.ttsRate);
+    const stanzaCandidate = Number(raw.gaudActiveStanza);
     return {
       version: SCHEMA_VERSION,
       status: sanitizeStatusMap(raw.status),
       starred: sanitizeBoolMap(raw.starred),
       streak: sanitizeNonNegInt(raw.streak, def.streak),
       laVoiceMode: VALID_VOICE_MODES.has(raw.laVoiceMode) ? raw.laVoiceMode : def.laVoiceMode,
+      ttsRate: VALID_TTS_RATES.has(rateCandidate) ? rateCandidate : def.ttsRate,
+      autoSpeak: typeof raw.autoSpeak === 'boolean' ? raw.autoSpeak : def.autoSpeak,
       showStress: typeof raw.showStress === 'boolean' ? raw.showStress : def.showStress,
       theme: VALID_THEMES.has(raw.theme) ? raw.theme : def.theme,
       tab: VALID_TABS.has(raw.tab) ? raw.tab : def.tab,
+      semester: VALID_SEMESTERS.has(raw.semester) ? raw.semester : (isV1Migration ? 'sem1' : def.semester),
       range: VALID_RANGES.has(raw.range) ? raw.range : def.range,
+      includeExtra216: typeof raw.includeExtra216 === 'boolean' ? raw.includeExtra216 : def.includeExtra216,
       shuffle: typeof raw.shuffle === 'boolean' ? raw.shuffle : def.shuffle,
       promptMode: VALID_PROMPT_MODES.has(raw.promptMode) ? raw.promptMode : def.promptMode,
       timerSec: VALID_TIMERS.has(timerCandidate) ? timerCandidate : def.timerSec,
@@ -156,6 +176,11 @@
       cardItemId: sanitizeOptionalId(raw.cardItemId),
       builderIdx: sanitizeNonNegInt(raw.builderIdx, def.builderIdx),
       builderItemId: sanitizeOptionalId(raw.builderItemId),
+      gaudMode: VALID_GAUD_MODES.has(raw.gaudMode) ? raw.gaudMode : def.gaudMode,
+      gaudShowStress: typeof raw.gaudShowStress === 'boolean' ? raw.gaudShowStress : def.gaudShowStress,
+      gaudActiveStanza: Number.isInteger(stanzaCandidate) && stanzaCandidate >= 0 && stanzaCandidate <= 7 ? stanzaCandidate : def.gaudActiveStanza,
+      gaudStanzaStatus: sanitizeStatusMap(raw.gaudStanzaStatus),
+      gaudRevealedLines: sanitizeBoolMap(raw.gaudRevealedLines, /^\d+-\d+$/),
       updatedAt: typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt) ? raw.updatedAt : null
     };
   }
@@ -184,7 +209,7 @@
         const parsedV2 = tryParseJson(rawV2);
         if (parsedV2) {
           return {
-            state: sanitizeState(parsedV2),
+            state: sanitizeState(parsedV2, false),
             persistent,
             migratedFrom: null,
             recoveredFromCorruption: false
@@ -197,7 +222,7 @@
       if (rawV1 !== null) {
         const parsedV1 = tryParseJson(rawV1);
         if (parsedV1) {
-          const migrated = sanitizeState(parsedV1);
+          const migrated = sanitizeState(parsedV1, true);
           migrated.updatedAt = Date.now();
           migratedFrom = LEGACY_STORAGE_KEY;
           try {
@@ -232,7 +257,7 @@
   }
 
   function pickPersistableState(appState) {
-    const clean = sanitizeState(appState);
+    const clean = sanitizeState(appState, false);
     clean.updatedAt = Date.now();
     return clean;
   }
@@ -282,6 +307,66 @@
     return false;
   }
 
+  function filterAphorisms(list, opts) {
+    const semester = (opts && opts.semester) || 'all';
+    const rangeKey = (opts && opts.range) || 'all';
+    const statusMap = (opts && opts.status) || {};
+    const starredMap = (opts && opts.starred) || {};
+    const includeExtra216 = !!(opts && opts.includeExtra216);
+
+    if (rangeKey === 'extra-216') {
+      return list.filter(x => x.semester === 'extra' || x.id === 216);
+    }
+
+    let base = list.filter(x => {
+      if (x.semester === 'extra') return includeExtra216;
+      if (semester === 'sem1') return x.semester === 1;
+      if (semester === 'sem2') return x.semester === 2;
+      return true;
+    });
+
+    const blockMatch = /^(\d+)-(\d+)$/.exec(rangeKey);
+    if (blockMatch) {
+      const a = Number(blockMatch[1]);
+      const b = Number(blockMatch[2]);
+      return base.filter(x => x.id >= a && x.id <= b);
+    }
+    if (rangeKey === 'unmastered') return base.filter(x => statusMap[x.id] !== 'mastered');
+    if (rangeKey === 'review') return base.filter(x => statusMap[x.id] === 'review');
+    if (rangeKey === 'starred') return base.filter(x => !!starredMap[x.id]);
+    return base;
+  }
+
+  function computeProgressStats(list, statusMap) {
+    const s = statusMap || {};
+    let sem1Total = 0, sem1Mastered = 0, sem1Review = 0;
+    let sem2Total = 0, sem2Mastered = 0, sem2Review = 0;
+    let extraMastered = 0;
+
+    for (const it of list) {
+      const st = s[it.id];
+      if (it.semester === 1) {
+        sem1Total++;
+        if (st === 'mastered') sem1Mastered++;
+        else if (st === 'review') sem1Review++;
+      } else if (it.semester === 2) {
+        sem2Total++;
+        if (st === 'mastered') sem2Mastered++;
+        else if (st === 'review') sem2Review++;
+      } else if (it.semester === 'extra') {
+        if (st === 'mastered') extraMastered++;
+      }
+    }
+    return {
+      sem1: { total: sem1Total, mastered: sem1Mastered, review: sem1Review },
+      sem2: { total: sem2Total, mastered: sem2Mastered, review: sem2Review },
+      requiredTotal: sem1Total + sem2Total,
+      requiredMastered: sem1Mastered + sem2Mastered,
+      requiredReview: sem1Review + sem2Review,
+      extraMastered
+    };
+  }
+
   function resolveDeckIndex(deck, savedItemId, savedIdx) {
     if (!Array.isArray(deck) || !deck.length) return 0;
     if (savedItemId !== null && savedItemId !== undefined) {
@@ -307,6 +392,8 @@
     pickPersistableState,
     normalizeLatin,
     matchesSearch,
+    filterAphorisms,
+    computeProgressStats,
     resolveDeckIndex
   };
 }));

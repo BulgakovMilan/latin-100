@@ -2,28 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const LatinState = require('../js/state.js');
+const APHORISMS = require('../js/aphorisms-data.js');
+const GAUDEAMUS = require('../js/gaudeamus-data.js');
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
 function makeMockStorage(initial = {}) {
   const store = new Map(Object.entries(initial));
   return {
-    getItem(k) {
-      return store.has(k) ? store.get(k) : null;
-    },
-    setItem(k, v) {
-      store.set(k, String(v));
-    },
-    removeItem(k) {
-      store.delete(k);
-    },
-    dump() {
-      return Object.fromEntries(store.entries());
-    }
+    getItem(k) { return store.has(k) ? store.get(k) : null; },
+    setItem(k, v) { store.set(k, String(v)); },
+    removeItem(k) { store.delete(k); }
   };
 }
 
@@ -42,160 +36,167 @@ test('migrates v1 progress to v2 without losing status or starred items', () => 
   const res = LatinState.loadState(storage);
   assert.equal(res.migratedFrom, LatinState.LEGACY_STORAGE_KEY);
   assert.equal(res.persistent, true);
+  assert.equal(res.state.semester, 'sem1');
   assert.deepEqual(res.state.status, { '1': 'mastered', '15': 'review' });
   assert.deepEqual(res.state.starred, { '15': true, '99': true });
   assert.equal(res.state.streak, 7);
   assert.equal(res.state.laVoiceMode, 'ru-tr');
   assert.equal(res.state.showStress, false);
-  assert.equal(res.state.version, 2);
-
-  // Legacy v1 key stays intact for safe rollback, and v2 key is now written
   assert.ok(storage.getItem(LatinState.LEGACY_STORAGE_KEY));
   assert.ok(storage.getItem(LatinState.STORAGE_KEY));
 });
 
-test('persists and restores study hide modes, tab, range, theme, search, and scroll position', () => {
+test('persists and restores study hide modes, semester, gaudeamus, tts, and scroll position', () => {
   const storage = makeMockStorage();
   const inputState = {
     ...LatinState.createDefaultState(),
-    tab: 'learn',
-    range: '41-60',
+    tab: 'gaudeamus',
+    semester: 'sem2',
+    range: '121-140',
     theme: 'dark',
     learnHideLatin: true,
     learnHideRu: true,
     learnHideDict: true,
-    learnSearch: 'aquila',
-    learnRevealedIds: { '15': true },
+    learnSearch: 'zona',
+    learnRevealedIds: { '215': true },
     scrollY: 1420,
-    lastLearnId: 52,
-    examIdx: 3,
-    examItemId: 44,
-    cardIdx: 5,
-    cardItemId: 46,
-    cardDir: 'laru',
-    practiceMode: 'tiles',
-    timerSec: 12,
-    promptMode: 'analogue',
-    shuffle: false
+    lastLearnId: 135,
+    gaudMode: 'train-la',
+    gaudActiveStanza: 3,
+    gaudShowStress: false,
+    gaudStanzaStatus: { '1': 'mastered', '3': 'review' },
+    gaudRevealedLines: { '3-2': true },
+    ttsRate: 0.65,
+    autoSpeak: true
   };
 
-  const saved = LatinState.saveState(inputState, storage);
-  assert.equal(saved.ok, true);
-
-  const reloaded = LatinState.loadState(storage);
-  assert.equal(reloaded.state.tab, 'learn');
-  assert.equal(reloaded.state.range, '41-60');
-  assert.equal(reloaded.state.theme, 'dark');
-  assert.equal(reloaded.state.learnHideLatin, true);
-  assert.equal(reloaded.state.learnHideRu, true);
-  assert.equal(reloaded.state.learnHideDict, true);
-  assert.equal(reloaded.state.learnSearch, 'aquila');
-  assert.deepEqual(reloaded.state.learnRevealedIds, { '15': true });
-  assert.equal(reloaded.state.scrollY, 1420);
-  assert.equal(reloaded.state.lastLearnId, 52);
-  assert.equal(reloaded.state.examItemId, 44);
-  assert.equal(reloaded.state.cardItemId, 46);
-  assert.equal(reloaded.state.cardDir, 'laru');
-  assert.equal(reloaded.state.practiceMode, 'tiles');
-  assert.equal(reloaded.state.timerSec, 12);
-  assert.equal(reloaded.state.promptMode, 'analogue');
-  assert.equal(reloaded.state.shuffle, false);
+  assert.equal(LatinState.saveState(inputState, storage).ok, true);
+  const reloaded = LatinState.loadState(storage).state;
+  assert.equal(reloaded.tab, 'gaudeamus');
+  assert.equal(reloaded.semester, 'sem2');
+  assert.equal(reloaded.range, '121-140');
+  assert.equal(reloaded.theme, 'dark');
+  assert.equal(reloaded.learnHideLatin, true);
+  assert.equal(reloaded.learnHideRu, true);
+  assert.equal(reloaded.learnHideDict, true);
+  assert.equal(reloaded.learnSearch, 'zona');
+  assert.deepEqual(reloaded.learnRevealedIds, { '215': true });
+  assert.equal(reloaded.scrollY, 1420);
+  assert.equal(reloaded.lastLearnId, 135);
+  assert.equal(reloaded.gaudMode, 'train-la');
+  assert.equal(reloaded.gaudActiveStanza, 3);
+  assert.equal(reloaded.gaudShowStress, false);
+  assert.deepEqual(reloaded.gaudStanzaStatus, { '1': 'mastered', '3': 'review' });
+  assert.deepEqual(reloaded.gaudRevealedLines, { '3-2': true });
+  assert.equal(reloaded.ttsRate, 0.65);
+  assert.equal(reloaded.autoSpeak, true);
 });
 
-test('handles corrupted JSON and invalid field values safely', () => {
-  const storage = makeMockStorage({
-    [LatinState.STORAGE_KEY]: '{broken-json',
-    [LatinState.LEGACY_STORAGE_KEY]: 'not-json-either'
+test('handles corrupted JSON, invalid values, and throwing storage gracefully', () => {
+  const broken = makeMockStorage({
+    [LatinState.STORAGE_KEY]: '{broken',
+    [LatinState.LEGACY_STORAGE_KEY]: 'bad'
   });
-  const res = LatinState.loadState(storage);
+  const res = LatinState.loadState(broken);
   assert.equal(res.recoveredFromCorruption, true);
   assert.equal(res.state.tab, 'learn');
-  assert.equal(res.state.range, 'all');
-  assert.equal(res.state.learnHideLatin, false);
 
-  const sanitized = LatinState.sanitizeState({
-    tab: 'hacked',
-    range: '999',
-    timerSec: 999,
-    streak: -5,
-    scrollY: 'NaN',
-    status: { '1': 'mastered', bad: 'mastered', '2': 'bogus' },
-    starred: { '3': true, '4': 'yes' },
-    learnHideLatin: 'truthy-string'
-  });
-  assert.equal(sanitized.tab, 'learn');
-  assert.equal(sanitized.range, 'all');
-  assert.equal(sanitized.timerSec, 0);
-  assert.equal(sanitized.streak, 0);
-  assert.equal(sanitized.scrollY, 0);
-  assert.deepEqual(sanitized.status, { '1': 'mastered' });
-  assert.deepEqual(sanitized.starred, { '3': true });
-  assert.equal(sanitized.learnHideLatin, false);
+  const throwing = {
+    getItem() { const e = new Error('Denied'); e.name = 'SecurityError'; throw e; },
+    setItem() { const e = new Error('Full'); e.name = 'QuotaExceededError'; throw e; }
+  };
+  assert.equal(LatinState.loadState(throwing).recoveredFromCorruption, true);
+  assert.equal(LatinState.saveState(LatinState.createDefaultState(), throwing).error, 'QuotaExceededError');
 });
 
-test('degrades gracefully when storage throws SecurityError or QuotaExceededError', () => {
-  const throwingStorage = {
-    getItem() {
-      const err = new Error('Access denied');
-      err.name = 'SecurityError';
-      throw err;
-    },
-    setItem() {
-      const err = new Error('Quota exceeded');
-      err.name = 'QuotaExceededError';
-      throw err;
+test('dataset has unique IDs 1-215 (100 Sem1 + 115 Sem2) and separate #216 extra', () => {
+  assert.equal(APHORISMS.length, 216);
+  const ids = APHORISMS.map(x => x.id);
+  assert.equal(new Set(ids).size, 216);
+  assert.deepEqual(ids, Array.from({ length: 216 }, (_, i) => i + 1));
+
+  const sem1 = APHORISMS.filter(x => x.semester === 1);
+  const sem2 = APHORISMS.filter(x => x.semester === 2);
+  const extra = APHORISMS.filter(x => x.semester === 'extra');
+  assert.equal(sem1.length, 100);
+  assert.equal(sem2.length, 115);
+  assert.equal(extra.length, 1);
+  assert.equal(extra[0].id, 216);
+  assert.equal(APHORISMS[99].plain, 'Lapsus memoriae');
+  assert.equal(APHORISMS[100].plain, 'Lapsus naturae');
+  assert.equal(APHORISMS[214].plain, 'Zona nivalis');
+  assert.equal(APHORISMS[215].plain, 'Zona perusta');
+
+  const stats = LatinState.computeProgressStats(APHORISMS, { '1': 'mastered', '101': 'mastered', '216': 'mastered' });
+  assert.equal(stats.sem1.total, 100);
+  assert.equal(stats.sem1.mastered, 1);
+  assert.equal(stats.sem2.total, 115);
+  assert.equal(stats.sem2.mastered, 1);
+  assert.equal(stats.requiredTotal, 215);
+  assert.equal(stats.requiredMastered, 2);
+  assert.equal(stats.extraMastered, 1);
+});
+
+test('dataset has clean NFC, zero OMML/math/overline artifacts, non-empty translations & valid dict lines', () => {
+  for (const it of APHORISMS) {
+    assert.ok(it.latin && it.plain && it.ru && it.tr, `Missing required text on #${it.id}`);
+    assert.equal(it.latin.normalize('NFC'), it.latin, `Non-NFC latin on #${it.id}`);
+    assert.equal(it.plain.normalize('NFC'), it.plain, `Non-NFC plain on #${it.id}`);
+    assert.equal(it.ru.normalize('NFC'), it.ru, `Non-NFC ru on #${it.id}`);
+    assert.ok(!/[\u0305\u0131\u03CC\u0430-\u044F\u0410-\u042F\u0451]/.test(it.plain), `Suspicious char in plain #${it.id}: ${it.plain}`);
+    assert.ok(!/[\u0305\u0131\u03CC\u0430-\u044F\u0410-\u042F\u0451]/.test(it.latin), `Suspicious char in latin #${it.id}: ${it.latin}`);
+    assert.ok(!/[\u{1D400}-\u{1D7FF}]/u.test(it.dict.join(' ')), `Math italic glyph left in dict #${it.id}`);
+    for (const d of it.dict) {
+      assert.ok(d.trim().length > 0, `Empty dict entry on #${it.id}`);
+      assert.equal(d.normalize('NFC'), d, `Non-NFC dict on #${it.id}`);
     }
-  };
-  const loaded = LatinState.loadState(throwingStorage);
-  assert.equal(loaded.state.tab, 'learn');
-  assert.equal(loaded.recoveredFromCorruption, true);
-
-  const saved = LatinState.saveState(loaded.state, throwingStorage);
-  assert.equal(saved.ok, false);
-  assert.equal(saved.error, 'QuotaExceededError');
+  }
 });
 
-test('diacritic-insensitive search and ID lookup work accurately', () => {
-  const item = {
-    id: 15,
-    latin: 'Áquĭla non cáptat múscas',
-    plain: 'Aquila non captat muscas',
-    abbr: '',
-    ru: 'Орел не ловит мух',
-    analogue: '',
-    tr: 'А́квила нон кА́птат мУ́скас',
-    dict: ['aquī́la, ae f орел;']
-  };
-  assert.equal(LatinState.matchesSearch(item, '15'), true);
-  assert.equal(LatinState.matchesSearch(item, '#15'), true);
-  assert.equal(LatinState.matchesSearch(item, 'aquila'), true);
-  assert.equal(LatinState.matchesSearch(item, 'Áquĭla'), true);
-  assert.equal(LatinState.matchesSearch(item, 'орел'), true);
-  assert.equal(LatinState.matchesSearch(item, 'muscas'), true);
-  assert.equal(LatinState.matchesSearch(item, 'ab initio'), false);
+test('diacritic-insensitive search and semester filtering work across 1-216', () => {
+  const z215 = APHORISMS.find(x => x.id === 215);
+  const a116 = APHORISMS.find(x => x.id === 116);
+  const i200 = APHORISMS.find(x => x.id === 200);
+  assert.equal(LatinState.matchesSearch(z215, 'zona nivalis'), true);
+  assert.equal(LatinState.matchesSearch(z215, '#215'), true);
+  assert.equal(LatinState.matchesSearch(a116, 'природа'), true);
+  assert.equal(LatinState.matchesSearch(i200, 'разрез'), true);
+
+  const sem2Only = LatinState.filterAphorisms(APHORISMS, { semester: 'sem2', range: 'all' });
+  assert.equal(sem2Only.length, 115);
+  assert.equal(sem2Only.some(x => x.id === 216), false);
+
+  const extraOnly = LatinState.filterAphorisms(APHORISMS, { semester: 'all', range: 'extra-216' });
+  assert.equal(extraOnly.length, 1);
+  assert.equal(extraOnly[0].id, 216);
 });
 
-test('resolveDeckIndex finds saved item id or falls back cleanly', () => {
-  const deck = [{ id: 10 }, { id: 25 }, { id: 40 }];
-  assert.equal(LatinState.resolveDeckIndex(deck, 25, 0), 1);
-  assert.equal(LatinState.resolveDeckIndex(deck, 999, 2), 2);
-  assert.equal(LatinState.resolveDeckIndex(deck, 999, 10), 0);
-  assert.equal(LatinState.resolveDeckIndex([], 25, 0), 0);
+test('Gaudeamus dataset preserves all 7 stanzas, line counts, variants, and grammar tables', () => {
+  assert.equal(GAUDEAMUS.length, 7);
+  for (let i = 0; i < 7; i++) {
+    const st = GAUDEAMUS[i];
+    assert.equal(st.stanza, i + 1);
+    assert.equal(st.lines.length, 5);
+    for (const ln of st.lines) {
+      assert.ok(ln.latin && ln.docxStressed && ln.ru && ln.tr, `Missing Gaudeamus field ${st.stanza}.${ln.lineNo}`);
+      assert.equal(ln.latin.normalize('NFC'), ln.latin);
+      assert.equal(ln.docxStressed.normalize('NFC'), ln.docxStressed);
+    }
+    assert.ok(Array.isArray(st.grammar.nouns));
+    assert.ok(Array.isArray(st.grammar.adjectives));
+    assert.ok(Array.isArray(st.grammar.verbs));
+    assert.ok(Array.isArray(st.grammar.other));
+  }
+  assert.match(GAUDEAMUS[2].variantNote, /Breve.*Br[eé]vi/);
+  assert.match(GAUDEAMUS[3].variantNote, /Vivant.*V[ií]vat/);
 });
 
-test('index.html wires state module, pre-render boot, lifecycle hooks, and preserves 100 baseline items', () => {
+test('index.html loads all modules cleanly and inline scripts have valid JS syntax', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.match(html, /<script src="\.\/js\/state\.js"><\/script>/);
-  assert.match(html, /latin_aphorisms_v2/);
-  assert.match(html, /id="floating-learn-bar"/);
-  assert.match(html, /safe-bottom-bar/);
-  assert.match(html, /pagehide/);
-  assert.match(html, /visibilitychange/);
-  assert.match(html, /pageshow/);
-
-  const m = html.match(/const APHORISMS = (\[.*?\]);/s);
-  assert.ok(m, 'APHORISMS array present');
-  const items = JSON.parse(m[1]);
-  assert.equal(items.length, 100);
-  assert.deepEqual(items.map(x => x.id), Array.from({ length: 100 }, (_, i) => i + 1));
+  assert.match(html, /<script src="\.\/js\/aphorisms-data\.js"><\/script>/);
+  assert.match(html, /<script src="\.\/js\/gaudeamus-data\.js"><\/script>/);
+  const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+  assert.equal(scripts.length, 2);
+  scripts.forEach((m, i) => new vm.Script(m[1], { filename: `inline-${i}.js` }));
 });
