@@ -109,7 +109,7 @@ test('handles corrupted JSON, invalid values, and throwing storage gracefully', 
   assert.equal(LatinState.saveState(LatinState.createDefaultState(), throwing).error, 'QuotaExceededError');
 });
 
-test('dataset has unique IDs 1-215 (100 Sem1 + 115 Sem2) and separate #216 extra', () => {
+test('dataset has unique IDs 1-216 (100 Sem1 + 116 Sem2, no separate extra group)', () => {
   assert.equal(APHORISMS.length, 216);
   const ids = APHORISMS.map(x => x.id);
   assert.equal(new Set(ids).size, 216);
@@ -119,22 +119,21 @@ test('dataset has unique IDs 1-215 (100 Sem1 + 115 Sem2) and separate #216 extra
   const sem2 = APHORISMS.filter(x => x.semester === 2);
   const extra = APHORISMS.filter(x => x.semester === 'extra');
   assert.equal(sem1.length, 100);
-  assert.equal(sem2.length, 115);
-  assert.equal(extra.length, 1);
-  assert.equal(extra[0].id, 216);
+  assert.equal(sem2.length, 116);
+  assert.equal(extra.length, 0);
   assert.equal(APHORISMS[99].plain, 'Lapsus memoriae');
   assert.equal(APHORISMS[100].plain, 'Lapsus naturae');
   assert.equal(APHORISMS[214].plain, 'Zona nivalis');
   assert.equal(APHORISMS[215].plain, 'Zona perusta');
+  assert.equal(APHORISMS[215].semester, 2);
 
   const stats = LatinState.computeProgressStats(APHORISMS, { '1': 'mastered', '101': 'mastered', '216': 'mastered' });
   assert.equal(stats.sem1.total, 100);
   assert.equal(stats.sem1.mastered, 1);
-  assert.equal(stats.sem2.total, 115);
-  assert.equal(stats.sem2.mastered, 1);
-  assert.equal(stats.requiredTotal, 215);
-  assert.equal(stats.requiredMastered, 2);
-  assert.equal(stats.extraMastered, 1);
+  assert.equal(stats.sem2.total, 116);
+  assert.equal(stats.sem2.mastered, 2);
+  assert.equal(stats.requiredTotal, 216);
+  assert.equal(stats.requiredMastered, 3);
 });
 
 test('dataset has clean NFC, zero OMML/math/overline artifacts, non-empty translations & valid dict lines', () => {
@@ -163,12 +162,16 @@ test('diacritic-insensitive search and semester filtering work across 1-216', ()
   assert.equal(LatinState.matchesSearch(i200, 'разрез'), true);
 
   const sem2Only = LatinState.filterAphorisms(APHORISMS, { semester: 'sem2', range: 'all' });
-  assert.equal(sem2Only.length, 115);
-  assert.equal(sem2Only.some(x => x.id === 216), false);
+  assert.equal(sem2Only.length, 116);
+  assert.equal(sem2Only.some(x => x.id === 216), true);
 
-  const extraOnly = LatinState.filterAphorisms(APHORISMS, { semester: 'all', range: 'extra-216' });
-  assert.equal(extraOnly.length, 1);
-  assert.equal(extraOnly[0].id, 216);
+  const lastBlock = LatinState.filterAphorisms(APHORISMS, { semester: 'sem2', range: '201-216' });
+  assert.equal(lastBlock.length, 16);
+  assert.equal(lastBlock[lastBlock.length - 1].id, 216);
+
+  // Backward-compatible sanitization of legacy 201-215 and extra-216 ranges
+  assert.equal(LatinState.sanitizeState({ semester: 'sem2', range: '201-215' }).range, '201-216');
+  assert.equal(LatinState.sanitizeState({ semester: 'all', range: 'extra-216' }).range, 'all');
 });
 
 test('Gaudeamus dataset preserves all 7 stanzas, line counts, variants, and grammar tables', () => {

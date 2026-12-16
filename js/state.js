@@ -22,12 +22,12 @@
   const VALID_CARD_DIRS = new Set(['rula', 'laru']);
   const VALID_GAUD_MODES = new Set(['read', 'hide-ru', 'train-la']);
   const SEM1_BLOCKS = new Set(['1-20', '21-40', '41-60', '61-80', '81-100']);
-  const SEM2_BLOCKS = new Set(['101-120', '121-140', '141-160', '161-180', '181-200', '201-215']);
+  const SEM2_BLOCKS = new Set(['101-120', '121-140', '141-160', '161-180', '181-200', '201-216']);
   const VALID_RANGES = new Set([
     'all',
     ...SEM1_BLOCKS,
     ...SEM2_BLOCKS,
-    'extra-216', 'unmastered', 'review', 'starred'
+    'unmastered', 'review', 'starred'
   ]);
 
   function createDefaultState() {
@@ -44,7 +44,6 @@
       tab: 'learn',
       semester: 'all',
       range: 'all',
-      includeExtra216: false,
       shuffle: true,
       promptMode: 'both',
       timerSec: 0,
@@ -169,7 +168,8 @@
     const rateCandidate = Number(raw.ttsRate);
     const stanzaCandidate = Number(raw.gaudActiveStanza);
     const semester = VALID_SEMESTERS.has(raw.semester) ? raw.semester : (isV1Migration ? 'sem1' : def.semester);
-    let range = VALID_RANGES.has(raw.range) ? raw.range : def.range;
+    const normalizedRawRange = raw.range === '201-215' ? '201-216' : (raw.range === 'extra-216' ? 'all' : raw.range);
+    let range = VALID_RANGES.has(normalizedRawRange) ? normalizedRawRange : def.range;
     // Prevent impossible semester + block combinations (e.g. sem1 + 101-120)
     if (semester === 'sem1' && SEM2_BLOCKS.has(range)) range = 'all';
     if (semester === 'sem2' && SEM1_BLOCKS.has(range)) range = 'all';
@@ -187,7 +187,6 @@
       tab: VALID_TABS.has(raw.tab) ? raw.tab : def.tab,
       semester,
       range,
-      includeExtra216: typeof raw.includeExtra216 === 'boolean' ? raw.includeExtra216 : def.includeExtra216,
       shuffle: typeof raw.shuffle === 'boolean' ? raw.shuffle : def.shuffle,
       promptMode: VALID_PROMPT_MODES.has(raw.promptMode) ? raw.promptMode : def.promptMode,
       timerSec: VALID_TIMERS.has(timerCandidate) ? timerCandidate : def.timerSec,
@@ -355,14 +354,8 @@
     const rangeKey = (opts && opts.range) || 'all';
     const statusMap = (opts && opts.status) || {};
     const starredMap = (opts && opts.starred) || {};
-    const includeExtra216 = !!(opts && opts.includeExtra216);
-
-    if (rangeKey === 'extra-216') {
-      return list.filter(x => x.semester === 'extra' || x.id === 216);
-    }
 
     let base = list.filter(x => {
-      if (x.semester === 'extra') return includeExtra216;
       if (semester === 'sem1') return x.semester === 1;
       if (semester === 'sem2') return x.semester === 2;
       return true;
@@ -384,7 +377,6 @@
     const s = statusMap || {};
     let sem1Total = 0, sem1Mastered = 0, sem1Review = 0;
     let sem2Total = 0, sem2Mastered = 0, sem2Review = 0;
-    let extraMastered = 0;
 
     for (const it of list) {
       const st = s[it.id];
@@ -396,8 +388,6 @@
         sem2Total++;
         if (st === 'mastered') sem2Mastered++;
         else if (st === 'review') sem2Review++;
-      } else if (it.semester === 'extra') {
-        if (st === 'mastered') extraMastered++;
       }
     }
     return {
@@ -405,8 +395,7 @@
       sem2: { total: sem2Total, mastered: sem2Mastered, review: sem2Review },
       requiredTotal: sem1Total + sem2Total,
       requiredMastered: sem1Mastered + sem2Mastered,
-      requiredReview: sem1Review + sem2Review,
-      extraMastered
+      requiredReview: sem1Review + sem2Review
     };
   }
 

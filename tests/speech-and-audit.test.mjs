@@ -275,6 +275,14 @@ test('Offline CSS fallback keeps :where(.hidden) last, PHONETICS_RULES examples 
   assert.match(html, /updateExamStarButton/);
   assert.match(html, /stopExamTimer\(\)/);
 
+  // Typography & diacritic rendering guards (no Inter/Newsreader accent drift, no separate #216 extra UI)
+  assert.match(html, /family=Noto\+Sans/);
+  assert.match(html, /family=Noto\+Serif/);
+  assert.ok(!/family=Inter\b|family=Newsreader\b/.test(html), 'Inter/Newsreader must not be loaded (broken combining marks)');
+  assert.match(html, /\.stressed-vowel::before/);
+  assert.match(html, /replace\(\/\(\[АЕЁИОУЫЭЮЯ\]\)\\u0301\/g,\s*'<span class="stressed-vowel">\$1<\/span>'\)/);
+  assert.ok(!/data-range="extra-216"|#216 Доп\./.test(html), 'Separate #216 extra UI must not exist');
+
   for (const m of html.matchAll(/<script\s+src="(\.\/[^"]+)"/g)) {
     const target = path.join(ROOT, m[1]);
     assert.ok(fs.existsSync(target), `Broken relative script path: ${m[1]}`);
