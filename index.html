@@ -22,6 +22,7 @@
   </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="./js/state.js"></script>
+  <script src="./js/speech.js"></script>
   <script src="./js/aphorisms-data.js"></script>
   <script src="./js/gaudeamus-data.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -52,8 +53,8 @@
       --muted: #A3ACBE;
       --border: #2E3647;
       --border-soft: #262D3C;
-      --accent: #C84B5C;
-      --accent-hover: #D95D6E;
+      --accent: #B53849;
+      --accent-hover: #C84B5C;
       --accent-soft: #2D1A20;
       --accent-soft-border: #592C36;
       --stress: #FB7185;
@@ -150,6 +151,25 @@
     .safe-bottom-bar {
       padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
     }
+    /* Zero-specificity offline fallback (never overrides Tailwind when online) */
+    :where(.hidden) { display: none; }
+    :where(.max-w-4xl) { max-width: 56rem; margin-left: auto; margin-right: auto; }
+    :where(.grid) { display: grid; gap: 0.5rem; }
+    :where(.grid-cols-5) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    :where(.grid-cols-3) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    :where(.flex) { display: flex; }
+    :where(.flex-wrap) { flex-wrap: wrap; }
+    :where(.items-center) { align-items: center; }
+    :where(.justify-between) { justify-content: space-between; }
+    :where(.rounded-2xl) { border-radius: 1rem; }
+    :where(.rounded-xl) { border-radius: 0.75rem; }
+    :where(.rounded-lg) { border-radius: 0.5rem; }
+    :where(.border) { border: 1px solid var(--border); }
+    :where(.bg-white) { background-color: var(--surface); }
+    :where(.p-4) { padding: 1rem; }
+    :where(.space-y-2\.5 > :not([hidden]) ~ :not([hidden])) { margin-top: 0.625rem; }
+    :where(.fixed.inset-0) { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.45); z-index: 50; }
+    :where(.fixed.bottom-0) { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; }
     @media print {
       header, #shared-filters, #floating-learn-bar, #tts-player-bar, #btn-print-list,
       #learn-toolbar-controls, #settings-modal, #feedback-modal, #toast,
@@ -297,10 +317,14 @@
       <div id="learn-toolbar-controls" class="bg-white border border-[#E6E0D6] rounded-2xl p-3.5 mb-3.5 space-y-2.5">
         <div class="flex flex-col sm:flex-row gap-2">
           <div class="flex-1 flex gap-1.5">
-            <input id="learn-search" type="search" placeholder="Поиск (латынь без ударений, русский или #150)..."
+            <input id="learn-search" type="search" aria-label="Поиск по номеру, переводу или латыни" placeholder="Поиск (латынь без ударений, русский или #150)..."
               class="flex-1 min-w-0 px-3.5 py-2 rounded-xl border border-[#E6E0D6] bg-[#FAF8F5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B2635]/25 text-sm" />
+            <button id="btn-toggle-all-dicts" type="button" aria-pressed="false" title="Раскрыть или свернуть все словарные разборы"
+              class="px-2.5 py-2 rounded-xl border border-[#E6E0D6] bg-[#FAF8F5] hover:bg-[#F0EBE2] text-xs font-medium text-[#1E2430] transition whitespace-nowrap">
+              📚 Разборы
+            </button>
             <button id="btn-print-list" type="button" title="Печать выбранного списка"
-              class="px-3 py-2 rounded-xl border border-[#E6E0D6] bg-[#FAF8F5] hover:bg-[#F0EBE2] text-xs font-medium text-[#1E2430] transition whitespace-nowrap">
+              class="px-2.5 py-2 rounded-xl border border-[#E6E0D6] bg-[#FAF8F5] hover:bg-[#F0EBE2] text-xs font-medium text-[#1E2430] transition whitespace-nowrap">
               🖨 Печать
             </button>
           </div>
@@ -328,6 +352,7 @@
         </div>
       </div>
 
+      <div id="learn-jump-notice" class="hidden mb-2.5 px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900"></div>
       <div id="learn-container" class="space-y-2.5"></div>
     </section>
 
@@ -348,6 +373,9 @@
             <span id="exam-status-badge" class="hidden px-2 py-0.5 rounded-md text-[11px] font-medium"></span>
           </div>
           <div class="flex items-center gap-1.5">
+            <button id="exam-drill-errors" type="button" class="hidden px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-900 font-semibold transition">
+              🔁 Ошибки (0)
+            </button>
             <button id="exam-toggle-opts" type="button" class="px-2.5 py-1 rounded-lg border border-[#E6E0D6] bg-white hover:bg-[#FAF8F5] text-[#5F6878] font-medium transition">
               ⚙ Опции
             </button>
@@ -669,6 +697,12 @@
 
       <div id="phonetics-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
 
+      <div class="bg-white border border-[#E6E0D6] rounded-2xl p-5 shadow-2xs space-y-2 text-xs text-[#5F6878]">
+        <h3 class="text-sm font-bold text-[#1E2430]">Важно: ударение (´) ≠ долгота гласного (¯ / ˘)</h3>
+        <p>Знак акута (<span class="font-latin font-semibold text-[#1E2430]">á, é, í, ó, ú</span>) обозначает <strong>место ударения</strong>. Макрон (<span class="font-latin font-semibold text-[#1E2430]">ā, ē, ī, ō, ū</span>) и бреве (<span class="font-latin font-semibold text-[#1E2430]">ă, ĕ, ĭ, ŏ, ŭ</span>) обозначают <strong>долготу или краткость</strong> слога, от которой зависит ударение в словах из 3 и более слогов.</p>
+        <p>Слог бывает долгим <strong>по природе</strong> (долгий гласный или дифтонг) или <strong>по положению</strong> (гласный перед двумя и более согласными, например <span class="font-latin text-[#1E2430]">curā́ntur, profḗcto</span> — в кафедральных таблицах такой ударный слог часто также отмечается макроном как учебная подсказка).</p>
+      </div>
+
       <!-- Comparison of 3 traditions -->
       <div class="bg-white border border-[#E6E0D6] rounded-2xl p-5 shadow-2xs">
         <h3 class="text-base font-bold text-[#1E2430] mb-2">Различия трёх традиций произношения (не смешивать)</h3>
@@ -877,8 +911,8 @@
       autoSpeak: !!saved.autoSpeak,
       showStress: saved.showStress,
       voices: [],
-      ttsSessionToken: 0,
-      lastUtteranceArgs: null
+      expandAllDicts: false,
+      sessionWrongIds: []
     };
 
     const RANGE_LABELS = {
@@ -963,7 +997,7 @@
       if (warnEl) warnEl.classList.toggle('hidden', app.storagePersistent);
     }
 
-    // --- Speech Synthesis (Honest medical-Latin fallback, zero overlap, RU & LA separate) ---
+    // --- Speech Synthesis (via LatinSpeech module: honest medical-Latin fallback, zero overlap) ---
     function loadVoices() {
       if (!('speechSynthesis' in window)) return;
       app.voices = window.speechSynthesis.getVoices() || [];
@@ -974,24 +1008,8 @@
       window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
-    function pickVoice(langPrefix) {
-      if (!app.voices.length) return null;
-      return app.voices.find(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix)) || null;
-    }
-
     function updateVoiceNote() {
-      const hasSpeech = 'speechSynthesis' in window;
-      const parts = [];
-      if (hasSpeech) {
-        if (pickVoice('ru')) parts.push('RU');
-        if (pickVoice('de')) parts.push('DE');
-        if (pickVoice('it')) parts.push('IT');
-      }
-      const msg = !hasSpeech
-        ? 'Браузер не поддерживает Web Speech API — ориентируйтесь на транскрипцию [...].'
-        : (parts.length
-            ? 'Доступные системные голоса: ' + parts.join(', ') + '. Нативный латинский голос (la) в ОС отсутствует.'
-            : 'Голоса подгружаются браузером (или озвучка недоступна в офлайне).');
+      const msg = LatinSpeech.getVoiceSummary('speechSynthesis' in window, app.voices);
       const el = document.getElementById('voice-status-note');
       if (el) el.textContent = msg;
       const el2 = document.getElementById('phonetics-voice-summary');
@@ -1004,7 +1022,7 @@
       const pBtn = document.getElementById('tts-btn-pause');
       if (!bar) return;
       bar.classList.remove('hidden');
-      txt.textContent = label;
+      if (label !== null && label !== undefined) txt.textContent = label;
       pBtn.textContent = paused ? '▶ Продолжить' : '⏸ Пауза';
     }
 
@@ -1013,96 +1031,29 @@
       if (bar) bar.classList.add('hidden');
     }
 
+    const speechCtrl = LatinSpeech.createController({
+      getSpeechApi: () => ('speechSynthesis' in window ? window.speechSynthesis : null),
+      createUtterance: text => new SpeechSynthesisUtterance(text),
+      getVoices: () => app.voices,
+      onShowBar: showTtsBar,
+      onHideBar: hideTtsBar,
+      onToast: showToast
+    });
+
     function stopSpeech() {
-      app.ttsSessionToken++;
-      if ('speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-      }
-      hideTtsBar();
-    }
-
-    function speakText(text, lang, rate, label) {
-      if (!('speechSynthesis' in window)) {
-        showToast('Озвучка недоступна — читайте по транскрипции');
-        return;
-      }
-      app.ttsSessionToken++;
-      const token = app.ttsSessionToken;
-      app.lastUtteranceArgs = { text, lang, rate, label };
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = lang;
-        u.rate = rate;
-        const v = pickVoice(lang.slice(0, 2).toLowerCase());
-        if (v) u.voice = v;
-        else if (lang.startsWith('de') || lang.startsWith('it')) {
-          showToast('Выбранный голос (' + lang.slice(0, 2).toUpperCase() + ') не найден — проверьте настройки');
-          hideTtsBar();
-          return;
-        }
-        showTtsBar(label || text.slice(0, 40), false);
-        u.onend = () => { if (app.ttsSessionToken === token) hideTtsBar(); };
-        u.onerror = () => { if (app.ttsSessionToken === token) hideTtsBar(); };
-        window.speechSynthesis.speak(u);
-      } catch (e) {
-        hideTtsBar();
-        showToast('Не удалось воспроизвести звук');
-      }
-    }
-
-    function speakSequence(items, rate, titlePrefix) {
-      if (!('speechSynthesis' in window)) {
-        showToast('Озвучка недоступна в этом браузере');
-        return;
-      }
-      app.ttsSessionToken++;
-      const token = app.ttsSessionToken;
-      app.lastUtteranceArgs = { sequence: items, rate, titlePrefix };
-      try { window.speechSynthesis.cancel(); } catch (e) {}
-
-      let idx = 0;
-      function next() {
-        if (app.ttsSessionToken !== token || idx >= items.length) {
-          if (app.ttsSessionToken === token) hideTtsBar();
-          return;
-        }
-        const cur = items[idx++];
-        const u = new SpeechSynthesisUtterance(cur.text);
-        u.lang = cur.lang;
-        u.rate = rate;
-        const v = pickVoice(cur.lang.slice(0, 2).toLowerCase());
-        if (v) u.voice = v;
-        showTtsBar(`${titlePrefix}: строка ${idx}/${items.length}`, false);
-        u.onend = () => { if (app.ttsSessionToken === token) next(); };
-        u.onerror = () => { if (app.ttsSessionToken === token) hideTtsBar(); };
-        window.speechSynthesis.speak(u);
-      }
-      next();
-    }
-
-    function prepareRuPhoneticSpeech(tr) {
-      return String(tr || '').replace(/\u0301/g, '').toLowerCase();
-    }
-
-    function resolveLatinSpeech(plainText, trText) {
-      const mode = app.laVoiceMode;
-      const ruPhonetic = prepareRuPhoneticSpeech(trText);
-      if (mode === 'de' && pickVoice('de')) return { text: plainText, lang: 'de-DE' };
-      if (mode === 'it' && pickVoice('it')) return { text: plainText, lang: 'it-IT' };
-      return { text: ruPhonetic, lang: 'ru-RU' };
+      speechCtrl.stop();
     }
 
     function speakLatin(item, slow = false) {
       const rate = slow ? 0.65 : (app.ttsRate || 0.9);
-      const spec = resolveLatinSpeech(item.plain, item.tr);
-      speakText(spec.text, spec.lang, rate, `#${item.id} · ${item.plain}`);
+      const spec = LatinSpeech.resolveLatinSpeech(item.plain, item.tr, app.laVoiceMode, app.voices);
+      speechCtrl.speakSingle(spec, rate, `#${item.id} · ${item.plain}`);
     }
 
     function speakRussian(item) {
       const rate = app.ttsRate || 0.9;
-      const text = item.analogue ? `${item.ru}. Аналог: ${item.analogue}` : item.ru;
-      speakText(text, 'ru-RU', rate, `#${item.id} · Перевод`);
+      const spec = LatinSpeech.resolveRussianSpeech(item.ru, item.analogue, app.voices);
+      speechCtrl.speakSingle(spec, rate, `#${item.id} · Перевод`);
     }
 
     // --- Helpers ---
@@ -1311,14 +1262,30 @@
       const hideRu = !!app.learnHideRu;
       const hideDict = !!app.learnHideDict;
 
-      // If user explicitly searches "216" or "#216", include #216 even outside extra-216 filter
       const qTrim = q.trim().replace(/^#/, '');
       let base = getFilteredAphorisms();
-      if (qTrim === '216' && !base.some(x => x.id === 216)) {
-        const extraItem = APHORISMS.find(x => x.id === 216);
-        if (extraItem) base = base.concat([extraItem]);
+      const jumpNotice = document.getElementById('learn-jump-notice');
+      let jumpedItem = null;
+      if (/^\d+$/.test(qTrim)) {
+        const targetId = Number(qTrim);
+        if (!base.some(x => x.id === targetId)) {
+          const found = APHORISMS.find(x => x.id === targetId);
+          if (found) {
+            base = [found];
+            jumpedItem = found;
+          }
+        }
       }
       const filtered = base.filter(it => LatinState.matchesSearch(it, q));
+      if (jumpNotice) {
+        if (jumpedItem) {
+          const semName = jumpedItem.semester === 'extra' ? 'дополнительного материала' : `${jumpedItem.semester}-го семестра`;
+          jumpNotice.textContent = `Быстрый переход к #${jumpedItem.id} (из ${semName}, вне текущего фильтра).`;
+          jumpNotice.classList.remove('hidden');
+        } else {
+          jumpNotice.classList.add('hidden');
+        }
+      }
 
       const container = document.getElementById('learn-container');
       if (!filtered.length) {
@@ -1391,7 +1358,7 @@
             `}
 
             ${(!hideDict && it.dict.length) ? `
-              <details class="mt-2.5">
+              <details class="mt-2.5" ${app.expandAllDicts ? 'open' : ''}>
                 <summary class="text-xs font-medium text-[#5F6878] cursor-pointer hover:text-[#1E2430] select-none">Словарный разбор</summary>
                 <ul class="mt-1.5 text-xs text-[#1E2430] space-y-0.5 pl-1">
                   ${it.dict.map(line => `<li>• ${escapeHtml(line)}</li>`).join('')}
@@ -1531,27 +1498,41 @@
       if (app.autoSpeak) speakLatin(item, false);
     }
 
+    function updateExamErrorsButton() {
+      const btn = document.getElementById('exam-drill-errors');
+      if (!btn) return;
+      const count = app.sessionWrongIds.length;
+      btn.classList.toggle('hidden', count === 0);
+      btn.textContent = `🔁 Ошибки (${count})`;
+    }
+
     function rateExam(rating) {
       if (!app.deck.length) return;
       const item = app.deck[app.examIdx];
       if (rating === 'again') {
         app.status[item.id] = 'review';
         app.streak = 0;
+        if (!app.sessionWrongIds.includes(item.id)) app.sessionWrongIds.push(item.id);
         const insertAt = Math.min(app.deck.length, app.examIdx + 4);
         app.deck.splice(insertAt, 0, item);
         showToast('Вернётся через пару карточек');
       } else if (rating === 'hard') {
         app.status[item.id] = 'review';
         app.streak = 0;
+        if (!app.sessionWrongIds.includes(item.id)) app.sessionWrongIds.push(item.id);
       } else if (rating === 'good') {
         app.status[item.id] = 'mastered';
         app.streak++;
+        app.sessionWrongIds = app.sessionWrongIds.filter(id => id !== item.id);
       }
+      updateExamErrorsButton();
       saveState();
       updateStats();
       app.examIdx++;
       if (app.examIdx >= app.deck.length) {
-        showToast('Круг завершён! Начинаем заново.');
+        showToast(app.sessionWrongIds.length
+          ? `Круг завершён! Ошибок: ${app.sessionWrongIds.length} (можно отработать кнопкой «Ошибки»).`
+          : 'Круг завершён! Начинаем заново.');
         app.examIdx = 0;
       }
       renderExam();
@@ -1997,22 +1978,8 @@
     });
 
     // TTS bar controls
-    document.getElementById('tts-btn-pause').addEventListener('click', () => {
-      if (!('speechSynthesis' in window)) return;
-      if (window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
-        document.getElementById('tts-btn-pause').textContent = '⏸ Пауза';
-      } else {
-        window.speechSynthesis.pause();
-        document.getElementById('tts-btn-pause').textContent = '▶ Продолжить';
-      }
-    });
-    document.getElementById('tts-btn-repeat').addEventListener('click', () => {
-      const args = app.lastUtteranceArgs;
-      if (!args) return;
-      if (args.sequence) speakSequence(args.sequence, args.rate, args.titlePrefix);
-      else speakText(args.text, args.lang, args.rate, args.label);
-    });
+    document.getElementById('tts-btn-pause').addEventListener('click', () => speechCtrl.togglePause());
+    document.getElementById('tts-btn-repeat').addEventListener('click', () => speechCtrl.repeatLast());
     document.getElementById('tts-btn-stop').addEventListener('click', stopSpeech);
 
     function setLearnHideMode(field, value) {
@@ -2029,6 +1996,14 @@
     document.getElementById('learn-search').addEventListener('input', e => {
       app.learnSearch = e.target.value;
       saveState();
+      renderLearn();
+    });
+    document.getElementById('btn-toggle-all-dicts').addEventListener('click', e => {
+      app.expandAllDicts = !app.expandAllDicts;
+      const btn = e.currentTarget;
+      btn.setAttribute('aria-pressed', String(app.expandAllDicts));
+      btn.classList.toggle('is-active', app.expandAllDicts);
+      btn.textContent = app.expandAllDicts ? '📚 Свернуть' : '📚 Разборы';
       renderLearn();
     });
     document.getElementById('btn-print-list').addEventListener('click', () => window.print());
@@ -2106,6 +2081,18 @@
     });
 
     // Exam listeners
+    document.getElementById('exam-drill-errors').addEventListener('click', () => {
+      if (!app.sessionWrongIds.length) return;
+      const set = new Set(app.sessionWrongIds);
+      const wrongDeck = APHORISMS.filter(x => set.has(x.id));
+      if (!wrongDeck.length) return;
+      app.deck = app.shuffle ? shuffleArray(wrongDeck) : wrongDeck;
+      app.examIdx = 0;
+      app.examItemId = app.deck[0].id;
+      document.getElementById('deck-count').textContent = `${app.deck.length} ошибок`;
+      renderExam();
+      showToast(`Тренировка ошибок: ${app.deck.length} шт.`);
+    });
     document.getElementById('exam-toggle-opts').addEventListener('click', () => {
       document.getElementById('exam-opts-drawer').classList.toggle('hidden');
     });
@@ -2312,8 +2299,8 @@
       if (spSt) {
         const st = GAUDEAMUS.find(x => x.stanza === Number(spSt.dataset.gaudSpeakStanza));
         if (!st) return;
-        const seq = st.lines.map(l => resolveLatinSpeech(l.plain, l.tr));
-        speakSequence(seq, app.ttsRate || 0.9, `Gaudeamus, куплет ${st.stanza}`);
+        const seq = st.lines.map(l => LatinSpeech.resolveLatinSpeech(l.plain, l.tr, app.laVoiceMode, app.voices));
+        speechCtrl.speakSequence(seq, app.ttsRate || 0.9, `Gaudeamus, куплет ${st.stanza}`);
         return;
       }
       const spLine = e.target.closest('[data-gaud-speak-line]');
@@ -2322,8 +2309,8 @@
         const st = GAUDEAMUS.find(x => x.stanza === sN);
         const ln = st && st.lines.find(x => x.lineNo === lN);
         if (ln) {
-          const spec = resolveLatinSpeech(ln.plain, ln.tr);
-          speakText(spec.text, spec.lang, app.ttsRate || 0.9, `Gaudeamus ${sN}.${lN}`);
+          const spec = LatinSpeech.resolveLatinSpeech(ln.plain, ln.tr, app.laVoiceMode, app.voices);
+          speechCtrl.speakSingle(spec, app.ttsRate || 0.9, `Gaudeamus ${sN}.${lN}`);
         }
         return;
       }
@@ -2332,7 +2319,10 @@
         const [sN, lN] = spRu.dataset.gaudSpeakRu.split(':').map(Number);
         const st = GAUDEAMUS.find(x => x.stanza === sN);
         const ln = st && st.lines.find(x => x.lineNo === lN);
-        if (ln) speakText(ln.ru, 'ru-RU', app.ttsRate || 0.9, `Gaudeamus ${sN}.${lN} (RU)`);
+        if (ln) {
+          const spec = LatinSpeech.resolveRussianSpeech(ln.ru, '', app.voices);
+          speechCtrl.speakSingle(spec, app.ttsRate || 0.9, `Gaudeamus ${sN}.${lN} (RU)`);
+        }
       }
     });
 
