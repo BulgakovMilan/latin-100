@@ -258,20 +258,20 @@
 
       <!-- 5-Column Responsive Navigation -->
       <nav class="mt-2 grid grid-cols-5 gap-1" aria-label="Разделы">
-        <button type="button" data-tab="learn" class="nav-tab is-active py-1.5 px-1 sm:px-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
-          <span>📖</span><span>Учить</span>
+        <button type="button" data-tab="learn" class="nav-tab is-active min-w-0 overflow-hidden py-1.5 px-0.5 sm:px-2.5 rounded-xl text-[10px] sm:text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+          <span>📖</span><span class="truncate max-w-full">Учить</span>
         </button>
-        <button type="button" data-tab="exam" class="nav-tab py-1.5 px-1 sm:px-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
-          <span>🎯</span><span>Зачёт</span>
+        <button type="button" data-tab="exam" class="nav-tab min-w-0 overflow-hidden py-1.5 px-0.5 sm:px-2.5 rounded-xl text-[10px] sm:text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+          <span>🎯</span><span class="truncate max-w-full">Зачёт</span>
         </button>
-        <button type="button" data-tab="practice" class="nav-tab py-1.5 px-1 sm:px-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
-          <span>🧩</span><span>Тренажёр</span>
+        <button type="button" data-tab="practice" class="nav-tab min-w-0 overflow-hidden py-1.5 px-0.5 sm:px-2.5 rounded-xl text-[10px] sm:text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+          <span>🧩</span><span class="truncate max-w-full">Тренажёр</span>
         </button>
-        <button type="button" data-tab="gaudeamus" class="nav-tab py-1.5 px-1 sm:px-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
-          <span>🎵</span><span class="truncate">Gaudeamus</span>
+        <button type="button" data-tab="gaudeamus" class="nav-tab min-w-0 overflow-hidden py-1.5 px-0.5 sm:px-2.5 rounded-xl text-[10px] sm:text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+          <span>🎵</span><span class="truncate max-w-full">Gaudeamus</span>
         </button>
-        <button type="button" data-tab="phonetics" class="nav-tab py-1.5 px-1 sm:px-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
-          <span>🗣️</span><span>Чтение</span>
+        <button type="button" data-tab="phonetics" class="nav-tab min-w-0 overflow-hidden py-1.5 px-0.5 sm:px-2.5 rounded-xl text-[10px] sm:text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+          <span>🗣️</span><span class="truncate max-w-full">Чтение</span>
         </button>
       </nav>
     </div>
@@ -326,7 +326,7 @@
       </div>
 
       <!-- Block Buttons -->
-      <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5" id="block-bars"></div>
+      <div class="grid grid-cols-2 min-[380px]:grid-cols-3 sm:grid-cols-6 gap-1.5" id="block-bars"></div>
     </section>
 
     <!-- ========================================== -->
@@ -335,9 +335,9 @@
     <section id="view-learn" class="fade-in">
       <div id="learn-toolbar-controls" class="bg-white border border-[#E6E0D6] rounded-2xl p-3.5 mb-3.5 space-y-2.5">
         <div class="flex flex-col sm:flex-row gap-2">
-          <div class="flex-1 flex gap-1.5">
-            <input id="learn-search" type="search" aria-label="Поиск по номеру, переводу или латыни" placeholder="Поиск (латынь без ударений, русский или #150)..."
-              class="flex-1 min-w-0 px-3.5 py-2 rounded-xl border border-[#E6E0D6] bg-[#FAF8F5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B2635]/25 text-sm" />
+          <input id="learn-search" type="search" aria-label="Поиск по номеру, переводу или латыни" placeholder="Поиск (латынь, русский или #150)..."
+            class="w-full sm:flex-1 min-w-0 px-3.5 py-2 rounded-xl border border-[#E6E0D6] bg-[#FAF8F5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B2635]/25 text-sm" />
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0">
             <button id="btn-toggle-all-dicts" type="button" aria-pressed="false" title="Раскрыть или свернуть все словарные разборы"
               class="px-2.5 py-2 rounded-xl border border-[#E6E0D6] bg-[#FAF8F5] hover:bg-[#F0EBE2] text-xs font-medium text-[#1E2430] transition whitespace-nowrap">
               📚 Разборы
@@ -346,11 +346,11 @@
               class="px-2.5 py-2 rounded-xl border border-[#E6E0D6] bg-[#FAF8F5] hover:bg-[#F0EBE2] text-xs font-medium text-[#1E2430] transition whitespace-nowrap">
               🖨 Печать
             </button>
+            <button id="btn-start-exam-from-learn" type="button"
+              class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-[#8B2635] hover:bg-[#711D2A] text-white text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+              🎯 На зачёт →
+            </button>
           </div>
-          <button id="btn-start-exam-from-learn" type="button"
-            class="px-4 py-2 rounded-xl bg-[#8B2635] hover:bg-[#711D2A] text-white text-xs sm:text-sm font-semibold transition whitespace-nowrap">
-            🎯 Проверить на зачёте →
-          </button>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5F6878]">
           <span id="learn-hint-text">Режим запоминания сохраняется автоматически при уходе со страницы.</span>
@@ -757,24 +757,24 @@
   </main>
 
   <!-- Floating compact study mode bar -->
-  <div id="floating-learn-bar" class="fixed bottom-0 inset-x-0 z-30 border-t border-[#E6E0D6] bg-[#FAF8F5]/95 backdrop-blur px-3 pt-2 safe-bottom-bar" style="background-color: var(--bg);">
-    <div class="max-w-4xl mx-auto flex items-center justify-between gap-1.5 text-xs">
-      <div class="flex items-center gap-1.5 overflow-x-auto py-0.5">
+  <div id="floating-learn-bar" class="fixed bottom-0 inset-x-0 z-30 border-t border-[#E6E0D6] bg-[#FAF8F5]/95 backdrop-blur px-2.5 sm:px-3 pt-2 safe-bottom-bar" style="background-color: var(--bg);">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-1.5 text-[11px] sm:text-xs">
+      <div class="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1 overflow-x-auto py-0.5">
         <button id="bar-toggle-latin" type="button" aria-pressed="false"
-          class="seg-btn px-2.5 py-1.5 rounded-lg font-medium whitespace-nowrap transition">
+          class="seg-btn px-2 sm:px-2.5 py-1.5 rounded-lg font-medium whitespace-nowrap transition shrink-0">
           👁 Латынь
         </button>
         <button id="bar-toggle-ru" type="button" aria-pressed="false"
-          class="seg-btn px-2.5 py-1.5 rounded-lg font-medium whitespace-nowrap transition">
+          class="seg-btn px-2 sm:px-2.5 py-1.5 rounded-lg font-medium whitespace-nowrap transition shrink-0">
           👁 Перевод
         </button>
         <button id="bar-toggle-dict" type="button" aria-pressed="false"
-          class="seg-btn px-2.5 py-1.5 rounded-lg font-medium whitespace-nowrap transition">
+          class="seg-btn px-2 sm:px-2.5 py-1.5 rounded-lg font-medium whitespace-nowrap transition shrink-0">
           👁 Разбор
         </button>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="bar-reset-peeks" type="button" class="hidden px-2.5 py-1.5 rounded-lg border border-[#E6E0D6] bg-white text-[#1E2430] font-medium whitespace-nowrap transition">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="bar-reset-peeks" type="button" class="hidden px-2 sm:px-2.5 py-1.5 rounded-lg border border-[#E6E0D6] bg-white text-[#1E2430] font-medium whitespace-nowrap transition">
           Скрыть снова
         </button>
         <button id="bar-scroll-top" type="button" title="Наверх" aria-label="Наверх к фильтрам"
