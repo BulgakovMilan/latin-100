@@ -184,6 +184,8 @@
     :where(.opacity-0) { opacity: 0; }
     :where(.pointer-events-none) { pointer-events: none; }
     :where(.space-y-2\.5 > :not([hidden]) ~ :not([hidden])) { margin-top: 0.625rem; }
+    :where(.fixed) { position: fixed; }
+    :where(.bottom-16) { bottom: 4rem; }
     :where(.fixed.inset-0) { position: fixed; inset: 0; align-items: center; justify-content: center; background: rgba(0,0,0,0.45); z-index: 50; }
     :where(.fixed.bottom-0) { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; }
     :where(.hidden) { display: none; }
@@ -1025,7 +1027,7 @@
 
     // --- Speech Synthesis (via LatinSpeech module: honest medical-Latin fallback, zero overlap) ---
     function hasSpeechSupport() {
-      return 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+      return Boolean(window.speechSynthesis) && typeof window.SpeechSynthesisUtterance === 'function';
     }
     function loadVoices() {
       if (!hasSpeechSupport()) return;
@@ -1327,6 +1329,10 @@
       }
 
       const container = document.getElementById('learn-container');
+      const openDictIds = new Set(
+        Array.from(container.querySelectorAll('article[data-item-id] details[open]'))
+          .map(d => Number(d.closest('article').dataset.itemId))
+      );
       if (!filtered.length) {
         container.innerHTML = '<div class="bg-white border border-[#E6E0D6] rounded-2xl p-8 text-center text-sm text-[#5F6878]">В этом фильтре пока пусто. Выбери другой семестр/блок выше или очисти поиск.</div>';
         return;
@@ -1397,7 +1403,7 @@
             `}
 
             ${(!hideDict && it.dict.length) ? `
-              <details class="mt-2.5" ${app.expandAllDicts ? 'open' : ''}>
+              <details class="mt-2.5" ${(app.expandAllDicts || openDictIds.has(it.id)) ? 'open' : ''}>
                 <summary class="text-xs font-medium text-[#5F6878] cursor-pointer hover:text-[#1E2430] select-none">Словарный разбор</summary>
                 <ul class="mt-1.5 text-xs text-[#1E2430] space-y-0.5 pl-1">
                   ${it.dict.map(line => `<li>• ${escapeHtml(line)}</li>`).join('')}
@@ -1560,7 +1566,7 @@
         app.streak = 0;
         if (!app.sessionWrongIds.includes(item.id)) app.sessionWrongIds.push(item.id);
         const alreadyAhead = app.deck.slice(app.examIdx + 1).some(x => x.id === item.id);
-        if (!alreadyAhead) {
+        if (!alreadyAhead && app.deck.length > 1) {
           const insertAt = Math.min(app.deck.length, app.examIdx + 4);
           app.deck.splice(insertAt, 0, item);
         }

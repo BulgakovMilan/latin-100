@@ -139,8 +139,8 @@
         if (spec.voice) u.voice = spec.voice;
         u.onend = () => { if (sessionToken === token) { isPaused = false; onHideBar(); } };
         u.onerror = () => { if (sessionToken === token) { isPaused = false; onHideBar(); } };
-        api.speak(u);
         onShowBar(label || spec.text.slice(0, 42), false);
+        api.speak(u);
         return true;
       } catch (e) {
         isPaused = false;
@@ -185,8 +185,8 @@
           if (cur.voice) u.voice = cur.voice;
           u.onend = () => { if (sessionToken === token) next(); };
           u.onerror = () => { if (sessionToken === token) { isPaused = false; onHideBar(); } };
-          api.speak(u);
           onShowBar(`${titlePrefix}: строка ${idx}/${valid.length}`, false);
+          api.speak(u);
           return true;
         } catch (e) {
           if (sessionToken === token) {
