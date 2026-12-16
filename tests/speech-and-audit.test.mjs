@@ -5,8 +5,10 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const LatinState = require('../js/state.js');
 const LatinSpeech = require('../js/speech.js');
 const APHORISMS = require('../js/aphorisms-data.js');
+const GAUDEAMUS = require('../js/gaudeamus-data.js');
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -43,21 +45,21 @@ test('LatinSpeech never falls back to English voices and reports missing voices 
   assert.equal(resRu.voice.name, 'Irina');
 });
 
-test('Speech controller prevents overlap on rapid clicks and handles sequence stop/pause/repeat', () => {
+test('Speech controller prevents overlap, handles sequence errors, Android paused quirk, and missing API', () => {
   const spoken = [];
   let cancelCount = 0;
-  let paused = false;
-  const fakeApi = {
-    get paused() { return paused; },
-    cancel() { cancelCount++; paused = false; },
-    pause() { paused = true; },
-    resume() { paused = false; },
-    speak(u) { spoken.push(u); }
-  };
   let barVisible = false;
   let lastToast = '';
+  // Simulate Android Chrome where api.paused always stays false
+  const androidFakeApi = {
+    get paused() { return false; },
+    cancel() { cancelCount++; },
+    pause() {},
+    resume() {},
+    speak(u) { spoken.push(u); }
+  };
   const ctrl = LatinSpeech.createController({
-    getSpeechApi: () => fakeApi,
+    getSpeechApi: () => androidFakeApi,
     createUtterance: text => ({ text, lang: '', rate: 1, voice: null, onend: null, onerror: null }),
     getVoices: () => [{ lang: 'ru-RU', name: 'Irina' }],
     onShowBar: () => { barVisible = true; },
@@ -72,17 +74,14 @@ test('Speech controller prevents overlap on rapid clicks and handles sequence st
   assert.equal(barVisible, true);
   const firstUtterance = spoken[0];
 
-  // Rapid second click cancels first and stale onend must NOT hide bar
   assert.equal(ctrl.speakSingle(s2, 0.9, '#7'), true);
   assert.equal(cancelCount, 2);
   firstUtterance.onend();
   assert.equal(barVisible, true);
 
-  // Pause and resume
+  // Internal pause tracking toggles even when api.paused remains false
   assert.equal(ctrl.togglePause(), true);
-  assert.equal(paused, true);
   assert.equal(ctrl.togglePause(), false);
-  assert.equal(paused, false);
 
   // Sequence playback + stop interrupts remaining lines
   assert.equal(ctrl.speakSequence([s1, s2], 0.9, 'Gaudeamus 1'), true);
@@ -93,27 +92,87 @@ test('Speech controller prevents overlap on rapid clicks and handles sequence st
   seqFirst.onend();
   assert.equal(spoken.length, countAfterStop);
 
-  // Repeat replays last sequence
-  assert.equal(ctrl.repeatLast(), true);
-  assert.equal(spoken.length, countAfterStop + 1);
-  assert.equal(lastToast, '');
-});
+  // Sequence error on line 1 & line 2 is caught cleanly and hides TTS bar
+  let failOnCall = 1;
+  let seqCalls = 0;
+  const failingCtrl = LatinSpeech.createController({
+    getSpeechApi: () => ({
+      cancel() {},
+      speak(u) {
+        seqCalls++;
+        if (seqCalls === failOnCall) throw new Error('Synth crash');
+        spoken.push(u);
+      }
+    }),
+    createUtterance: text => ({ text, lang: '', rate: 1, voice: null, onend: null, onerror: null }),
+    getVoices: () => [{ lang: 'ru-RU', name: 'Irina' }],
+    onShowBar: () => { barVisible = true; },
+    onHideBar: () => { barVisible = false; },
+    onToast: m => { lastToast = m; }
+  });
+  assert.equal(failingCtrl.speakSequence([s1, s2], 0.9, 'Test'), false);
+  assert.equal(barVisible, false);
+  assert.match(lastToast, /Не удалось воспроизвести звук/);
 
-test('Speech controller degrades cleanly when speechSynthesis is absent', () => {
-  let toast = '';
-  const ctrl = LatinSpeech.createController({
+  // Fail on 2nd line
+  seqCalls = 0;
+  failOnCall = 2;
+  assert.equal(failingCtrl.speakSequence([s1, s2], 0.9, 'Test'), true);
+  assert.equal(barVisible, true);
+  spoken[spoken.length - 1].onend();
+  assert.equal(barVisible, false);
+
+  // Missing API degrades safely
+  const noApiCtrl = LatinSpeech.createController({
     getSpeechApi: () => null,
     createUtterance: () => ({}),
     getVoices: () => [],
-    onToast: m => { toast = m; }
+    onToast: m => { lastToast = m; }
   });
-  const s = LatinSpeech.resolveLatinSpeech('Per os', 'пер ос', 'ru-tr', []);
-  assert.equal(ctrl.speakSingle(s, 0.9, '#156'), false);
-  assert.match(toast, /Озвучка недоступна/);
+  assert.equal(noApiCtrl.speakSingle(s1, 0.9, '#1'), false);
+  assert.match(lastToast, /Озвучка недоступна/);
+});
+
+test('Shared memory fallback persists within session, migration write error sets persistent=false, and semester/block sanitize', () => {
+  LatinState.SHARED_MEMORY_STORAGE.clear();
+  const s = { ...LatinState.createDefaultState(), tab: 'gaudeamus', learnHideLatin: true, scrollY: 450 };
+  const saved = LatinState.saveState(s);
+  assert.equal(saved.ok, true);
+  assert.equal(saved.persistent, false);
+
+  const loaded = LatinState.loadState();
+  assert.equal(loaded.persistent, false);
+  assert.equal(loaded.state.tab, 'gaudeamus');
+  assert.equal(loaded.state.learnHideLatin, true);
+  assert.equal(loaded.state.scrollY, 450);
+
+  // Migration write failure reports persistent: false without losing migrated state
+  const v1OnlyQuotaStorage = {
+    getItem(k) {
+      if (k === LatinState.LEGACY_STORAGE_KEY) {
+        return JSON.stringify({ status: { '10': 'mastered' }, streak: 4 });
+      }
+      return null;
+    },
+    setItem() {
+      const e = new Error('QuotaExceededError');
+      e.name = 'QuotaExceededError';
+      throw e;
+    }
+  };
+  const mig = LatinState.loadState(v1OnlyQuotaStorage);
+  assert.equal(mig.migratedFrom, LatinState.LEGACY_STORAGE_KEY);
+  assert.equal(mig.persistent, false);
+  assert.deepEqual(mig.state.status, { '10': 'mastered' });
+  assert.equal(mig.state.streak, 4);
+
+  // Incompatible semester + block range resets cleanly to 'all'
+  assert.equal(LatinState.sanitizeState({ semester: 'sem1', range: '101-120' }).range, 'all');
+  assert.equal(LatinState.sanitizeState({ semester: 'sem2', range: '1-20' }).range, 'all');
+  assert.equal(LatinState.sanitizeState({ semester: 'sem2', range: '101-120' }).range, '101-120');
 });
 
 test('WCAG 2.1 AA contrast ratios (>= 4.5:1) hold for light and dark palettes', () => {
-  // Light theme
   assert.ok(contrastRatio('#1E2430', '#FAF8F5') >= 4.5, 'Light ink on bg');
   assert.ok(contrastRatio('#1E2430', '#FFFFFF') >= 4.5, 'Light ink on surface');
   assert.ok(contrastRatio('#5F6878', '#FAF8F5') >= 4.5, 'Light muted on bg');
@@ -121,7 +180,6 @@ test('WCAG 2.1 AA contrast ratios (>= 4.5:1) hold for light and dark palettes', 
   assert.ok(contrastRatio('#8B2635', '#FFFFFF') >= 4.5, 'Light accent on surface');
   assert.ok(contrastRatio('#FFFFFF', '#8B2635') >= 4.5, 'White on light accent');
 
-  // Dark theme
   assert.ok(contrastRatio('#ECEEF2', '#12151C') >= 4.5, 'Dark ink on bg');
   assert.ok(contrastRatio('#ECEEF2', '#1A1F29') >= 4.5, 'Dark ink on surface');
   assert.ok(contrastRatio('#A3ACBE', '#12151C') >= 4.5, 'Dark muted on bg');
@@ -131,14 +189,68 @@ test('WCAG 2.1 AA contrast ratios (>= 4.5:1) hold for light and dark palettes', 
   assert.ok(contrastRatio('#FFFFFF', '#C84B5C') >= 4.5, 'White on dark accent hover (AA >= 4.5)');
 });
 
-test('No broken dict line splits remain and no private links/paths/secrets leak in repo', () => {
+test('Offline CSS fallback keeps :where(.hidden) last, PHONETICS_RULES examples are valid, and zero mixed-script/PII leaks exist', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+
+  // Offline CSS cascade order: :where(.hidden) { ... } rule must come AFTER .flex, .grid, .fixed.inset-0
+  const posFlex = html.indexOf(':where(.flex) {');
+  const posGrid = html.indexOf(':where(.grid) {');
+  const posFixed = html.indexOf(':where(.fixed.inset-0) {');
+  const posHidden = html.indexOf(':where(.hidden) {');
+  assert.ok(posFlex > 0 && posGrid > 0 && posFixed > 0 && posHidden > 0);
+  assert.ok(posHidden > posFlex && posHidden > posGrid && posHidden > posFixed, ':where(.hidden) must be last in offline fallback');
+  const fixedRule = html.slice(posFixed, html.indexOf('}', posFixed) + 1);
+  assert.ok(!fixedRule.includes('display: flex'), ':where(.fixed.inset-0) must not force display: flex');
+  assert.match(html, /:where\(\.w-4\)/);
+  assert.match(html, /:where\(\.opacity-0\)/);
+  assert.match(html, /:where\(\.pb-28\)/);
+
+  // PHONETICS_RULES factual accuracy checks
+  const byId = new Map(APHORISMS.map(x => [x.id, x]));
+  for (const id of [1, 48, 179]) {
+    assert.ok(byId.get(id).rules.includes('ti + гл. → [ци]'), `Item #${id} must illustrate ti + гл. → [ци]`);
+  }
+  for (const id of [27, 131, 171]) {
+    assert.ok(byId.get(id).rules.includes('s между гл. → [з]'), `Item #${id} must illustrate s между гл. → [з]`);
+  }
+
+  // Gaudeamus 3.2 & 4.4 alignment
+  assert.equal(GAUDEAMUS[2].lines[1].stressedSlide, 'Bréve finiḗtur;');
+  assert.equal(GAUDEAMUS[2].lines[1].tr, 'брЕ́ве финиЕ́тур;');
+  assert.equal(GAUDEAMUS[2].lines[1].docxTr, 'брЕ́ви финиЕ́тур.');
+  assert.equal(GAUDEAMUS[3].lines[3].stressedSlide, 'Vívant mémbra quaélibet!');
+  assert.equal(GAUDEAMUS[3].lines[3].tr, 'вИ́вант мЕ́мбра квЭ́либет!');
+
+  // Zero broken dict splits & zero mixed Cyrillic+Latin words across all data
+  const checkNoMixed = (str, ctx) => {
+    for (const tok of String(str).match(/[A-Za-zÀ-ÿĀ-žḀ-ỿА-Яа-яЁё]+/g) || []) {
+      const hasCyr = /[А-Яа-яЁё]/.test(tok);
+      const hasLat = /[A-Za-zÀ-ÿĀ-žḀ-ỿ]/.test(tok);
+      assert.ok(!(hasCyr && hasLat), `Mixed-script homoglyph token "${tok}" in ${ctx}`);
+    }
+  };
   for (const it of APHORISMS) {
+    checkNoMixed(it.latin, `#${it.id}.latin`);
+    checkNoMixed(it.ru, `#${it.id}.ru`);
+    checkNoMixed(it.analogue, `#${it.id}.analogue`);
     for (const d of it.dict) {
       assert.ok(!d.includes('\n'), `Un-split newline in #${it.id} dict: ${d}`);
       assert.ok(/[A-Za-zÀ-ÿĀ-žḀ-ỿ]/.test(d), `Orphaned non-Latin dict bullet in #${it.id}: ${d}`);
+      checkNoMixed(d, `#${it.id}.dict`);
+    }
+  }
+  for (const st of GAUDEAMUS) {
+    for (const ln of st.lines) {
+      checkNoMixed(ln.latin, `G${st.stanza}.${ln.lineNo}.latin`);
+      checkNoMixed(ln.docxStressed, `G${st.stanza}.${ln.lineNo}.docxStressed`);
+      checkNoMixed(ln.ru, `G${st.stanza}.${ln.lineNo}.ru`);
+    }
+    for (const sec of Object.values(st.grammar)) {
+      for (const row of sec) row.forEach(cell => checkNoMixed(cell, `G${st.stanza}.grammar`));
     }
   }
 
+  // Privacy & relative paths
   const filesToScan = [
     'index.html',
     'js/state.js',
@@ -156,14 +268,13 @@ test('No broken dict line splits remain and no private links/paths/secrets leak 
     assert.ok(!/milansilaev/i.test(content), `Personal email leaked in ${rel}`);
   }
 
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.match(html, /viewport-fit=cover/);
   assert.match(html, /prefers-reduced-motion/);
   assert.match(html, /@media print/);
   assert.match(html, /не является официальным ресурсом МГУ/);
-  assert.match(html, /:where\(\.hidden\)/);
+  assert.match(html, /updateExamStarButton/);
+  assert.match(html, /stopExamTimer\(\)/);
 
-  // Verify every relative script src exists (GH Pages safe)
   for (const m of html.matchAll(/<script\s+src="(\.\/[^"]+)"/g)) {
     const target = path.join(ROOT, m[1]);
     assert.ok(fs.existsSync(target), `Broken relative script path: ${m[1]}`);

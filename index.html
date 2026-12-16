@@ -78,7 +78,14 @@
     html[data-theme="dark"] .bg-white { background-color: var(--surface) !important; }
     html[data-theme="dark"] .bg-\[\#FAF8F5\],
     html[data-theme="dark"] .bg-\[\#FAF8F5\]\/95,
-    html[data-theme="dark"] .bg-\[\#FAF8F5\]\/80 { background-color: var(--surface-alt) !important; }
+    html[data-theme="dark"] .bg-\[\#FAF8F5\]\/80,
+    html[data-theme="dark"] .bg-\[\#F3EFE8\] { background-color: var(--surface-alt) !important; }
+    html[data-theme="dark"] .hover\:bg-\[\#F0EBE2\]:hover,
+    html[data-theme="dark"] .hover\:bg-\[\#F3EFE8\]:hover,
+    html[data-theme="dark"] .hover\:bg-\[\#F2EDE4\]:hover,
+    html[data-theme="dark"] .hover\:bg-\[\#FAF8F5\]:hover { background-color: var(--surface-hover) !important; }
+    html[data-theme="dark"] .bg-\[\#1E2430\] { background-color: #2E374B !important; border: 1px solid #434E68; }
+    html[data-theme="dark"] .hover\:bg-\[\#2F3747\]:hover { background-color: #3A455E !important; }
     html[data-theme="dark"] header.sticky { background-color: rgba(18, 21, 28, 0.94) !important; }
     html[data-theme="dark"] .bg-\[\#FDF2F3\] { background-color: var(--accent-soft) !important; }
     html[data-theme="dark"] .border-\[\#E6E0D6\],
@@ -151,8 +158,11 @@
     .safe-bottom-bar {
       padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
     }
-    /* Zero-specificity offline fallback (never overrides Tailwind when online) */
-    :where(.hidden) { display: none; }
+    #learn-container article {
+      scroll-margin-top: 150px;
+    }
+    /* Zero-specificity offline fallback (never overrides Tailwind when online).
+       NOTE: :where(.hidden) MUST remain LAST so it wins over :where(.flex/.grid/.fixed) offline! */
     :where(.max-w-4xl) { max-width: 56rem; margin-left: auto; margin-right: auto; }
     :where(.grid) { display: grid; gap: 0.5rem; }
     :where(.grid-cols-5) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -161,15 +171,22 @@
     :where(.flex-wrap) { flex-wrap: wrap; }
     :where(.items-center) { align-items: center; }
     :where(.justify-between) { justify-content: space-between; }
+    :where(.justify-center) { justify-content: center; }
     :where(.rounded-2xl) { border-radius: 1rem; }
     :where(.rounded-xl) { border-radius: 0.75rem; }
     :where(.rounded-lg) { border-radius: 0.5rem; }
     :where(.border) { border: 1px solid var(--border); }
     :where(.bg-white) { background-color: var(--surface); }
     :where(.p-4) { padding: 1rem; }
+    :where(.pb-28) { padding-bottom: 7rem; }
+    :where(.w-4) { width: 1rem; }
+    :where(.h-4) { height: 1rem; }
+    :where(.opacity-0) { opacity: 0; }
+    :where(.pointer-events-none) { pointer-events: none; }
     :where(.space-y-2\.5 > :not([hidden]) ~ :not([hidden])) { margin-top: 0.625rem; }
-    :where(.fixed.inset-0) { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.45); z-index: 50; }
+    :where(.fixed.inset-0) { position: fixed; inset: 0; align-items: center; justify-content: center; background: rgba(0,0,0,0.45); z-index: 50; }
     :where(.fixed.bottom-0) { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; }
+    :where(.hidden) { display: none; }
     @media print {
       header, #shared-filters, #floating-learn-bar, #tts-player-bar, #btn-print-list,
       #learn-toolbar-controls, #settings-modal, #feedback-modal, #toast,
@@ -806,7 +823,7 @@
         <div class="pt-3 border-t border-[#E6E0D6]">
           <div class="text-xs font-semibold text-[#5F6878] uppercase tracking-wider mb-2">Сброс прогресса</div>
           <div id="reset-confirm-row" class="flex items-center justify-between gap-2">
-            <span class="text-xs text-[#5F6878]">Сбросить отметки «Выучено», «Повторить» и серию</span>
+            <span class="text-xs text-[#5F6878]">Сбросить отметки «Выучено», «Повторить», избранное, серию и статус куплетов Gaudeamus</span>
             <button id="btn-ask-reset" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold transition shrink-0">
               Сбросить
             </button>
@@ -858,6 +875,8 @@
     function saveState() {
       const res = LatinState.saveState(app);
       app.storagePersistent = res.persistent;
+      const warnEl = document.getElementById('storage-warning');
+      if (warnEl) warnEl.classList.toggle('hidden', app.storagePersistent);
       return res;
     }
 
@@ -885,6 +904,7 @@
       builderItemId: saved.builderItemId,
       builderSelected: [],
       builderBank: [],
+      builderChecked: false,
 
       learnHideLatin: saved.learnHideLatin,
       learnHideRu: saved.learnHideRu,
@@ -993,23 +1013,38 @@
         const hasPeeks = Object.keys(app.learnRevealedIds || {}).length > 0 && (app.learnHideLatin || app.learnHideRu);
         barResetPeeks.classList.toggle('hidden', !hasPeeks);
       }
+      const dictBtn = document.getElementById('btn-toggle-all-dicts');
+      if (dictBtn) {
+        dictBtn.disabled = !!app.learnHideDict;
+        dictBtn.classList.toggle('opacity-50', !!app.learnHideDict);
+        dictBtn.classList.toggle('cursor-not-allowed', !!app.learnHideDict);
+      }
       const warnEl = document.getElementById('storage-warning');
       if (warnEl) warnEl.classList.toggle('hidden', app.storagePersistent);
     }
 
     // --- Speech Synthesis (via LatinSpeech module: honest medical-Latin fallback, zero overlap) ---
+    function hasSpeechSupport() {
+      return 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+    }
     function loadVoices() {
-      if (!('speechSynthesis' in window)) return;
+      if (!hasSpeechSupport()) return;
       app.voices = window.speechSynthesis.getVoices() || [];
       updateVoiceNote();
     }
-    if ('speechSynthesis' in window) {
+    function ensureVoicesLoaded() {
+      if (hasSpeechSupport() && !app.voices.length) {
+        app.voices = window.speechSynthesis.getVoices() || [];
+      }
+      return app.voices;
+    }
+    if (hasSpeechSupport()) {
       loadVoices();
       window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
     function updateVoiceNote() {
-      const msg = LatinSpeech.getVoiceSummary('speechSynthesis' in window, app.voices);
+      const msg = LatinSpeech.getVoiceSummary(hasSpeechSupport(), app.voices);
       const el = document.getElementById('voice-status-note');
       if (el) el.textContent = msg;
       const el2 = document.getElementById('phonetics-voice-summary');
@@ -1032,9 +1067,9 @@
     }
 
     const speechCtrl = LatinSpeech.createController({
-      getSpeechApi: () => ('speechSynthesis' in window ? window.speechSynthesis : null),
+      getSpeechApi: () => (hasSpeechSupport() ? window.speechSynthesis : null),
       createUtterance: text => new SpeechSynthesisUtterance(text),
-      getVoices: () => app.voices,
+      getVoices: ensureVoicesLoaded,
       onShowBar: showTtsBar,
       onHideBar: hideTtsBar,
       onToast: showToast
@@ -1045,14 +1080,16 @@
     }
 
     function speakLatin(item, slow = false) {
+      const voices = ensureVoicesLoaded();
       const rate = slow ? 0.65 : (app.ttsRate || 0.9);
-      const spec = LatinSpeech.resolveLatinSpeech(item.plain, item.tr, app.laVoiceMode, app.voices);
+      const spec = LatinSpeech.resolveLatinSpeech(item.plain, item.tr, app.laVoiceMode, voices);
       speechCtrl.speakSingle(spec, rate, `#${item.id} · ${item.plain}`);
     }
 
     function speakRussian(item) {
+      const voices = ensureVoicesLoaded();
       const rate = app.ttsRate || 0.9;
-      const spec = LatinSpeech.resolveRussianSpeech(item.ru, item.analogue, app.voices);
+      const spec = LatinSpeech.resolveRussianSpeech(item.ru, item.analogue, voices);
       speechCtrl.speakSingle(spec, rate, `#${item.id} · Перевод`);
     }
 
@@ -1262,7 +1299,7 @@
       const hideRu = !!app.learnHideRu;
       const hideDict = !!app.learnHideDict;
 
-      const qTrim = q.trim().replace(/^#/, '');
+      const qTrim = q.trim().replace(/^#/, '').trim();
       let base = getFilteredAphorisms();
       const jumpNotice = document.getElementById('learn-jump-notice');
       let jumpedItem = null;
@@ -1277,6 +1314,8 @@
         }
       }
       const filtered = base.filter(it => LatinState.matchesSearch(it, q));
+      const deckCountEl = document.getElementById('deck-count');
+      if (deckCountEl) deckCountEl.textContent = filtered.length + ' фраз';
       if (jumpNotice) {
         if (jumpedItem) {
           const semName = jumpedItem.semester === 'extra' ? 'дополнительного материала' : `${jumpedItem.semester}-го семестра`;
@@ -1405,6 +1444,36 @@
     }
 
     // --- TAB 2: EXAM ---
+    function updateExamStarButton(id) {
+      const starBtn = document.getElementById('exam-star');
+      const isStar = !!app.starred[id];
+      starBtn.textContent = isStar ? '★' : '☆';
+      starBtn.setAttribute('aria-pressed', String(isStar));
+      starBtn.className = isStar
+        ? 'px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 font-medium transition'
+        : 'px-2.5 py-1 rounded-lg border border-[#E6E0D6] bg-white font-medium hover:bg-[#FAF8F5] transition';
+    }
+
+    function updateExamPromptText(item) {
+      const ruEl = document.getElementById('exam-ru');
+      const anaEl = document.getElementById('exam-analogue');
+      if (app.promptMode === 'analogue' && item.analogue) {
+        ruEl.textContent = item.analogue;
+        anaEl.classList.add('hidden');
+      } else if (app.promptMode === 'ru') {
+        ruEl.textContent = item.ru;
+        anaEl.classList.add('hidden');
+      } else {
+        ruEl.textContent = item.ru;
+        if (item.analogue) {
+          anaEl.textContent = 'Аналог: ' + item.analogue;
+          anaEl.classList.remove('hidden');
+        } else {
+          anaEl.classList.add('hidden');
+        }
+      }
+    }
+
     function renderExam() {
       stopExamTimer();
       const wrap = document.getElementById('exam-card-wrap');
@@ -1427,31 +1496,8 @@
       document.getElementById('exam-sem-badge').textContent = item.semester === 'extra' ? 'Доп.' : `${item.semester} сем.`;
       document.getElementById('exam-pos').textContent = `${app.examIdx + 1} из ${app.deck.length}`;
       setStatusBadge(document.getElementById('exam-status-badge'), item.id);
-
-      const starBtn = document.getElementById('exam-star');
-      const isStar = !!app.starred[item.id];
-      starBtn.textContent = isStar ? '★' : '☆';
-      starBtn.className = isStar
-        ? 'px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 font-medium transition'
-        : 'px-2.5 py-1 rounded-lg border border-[#E6E0D6] bg-white font-medium hover:bg-[#FAF8F5] transition';
-
-      const ruEl = document.getElementById('exam-ru');
-      const anaEl = document.getElementById('exam-analogue');
-      if (app.promptMode === 'analogue' && item.analogue) {
-        ruEl.textContent = item.analogue;
-        anaEl.classList.add('hidden');
-      } else if (app.promptMode === 'ru') {
-        ruEl.textContent = item.ru;
-        anaEl.classList.add('hidden');
-      } else {
-        ruEl.textContent = item.ru;
-        if (item.analogue) {
-          anaEl.textContent = 'Аналог: ' + item.analogue;
-          anaEl.classList.remove('hidden');
-        } else {
-          anaEl.classList.add('hidden');
-        }
-      }
+      updateExamStarButton(item.id);
+      updateExamPromptText(item);
 
       document.getElementById('exam-hints-box').classList.add('hidden');
       document.getElementById('exam-hint-letters-out').classList.add('hidden');
@@ -1513,8 +1559,11 @@
         app.status[item.id] = 'review';
         app.streak = 0;
         if (!app.sessionWrongIds.includes(item.id)) app.sessionWrongIds.push(item.id);
-        const insertAt = Math.min(app.deck.length, app.examIdx + 4);
-        app.deck.splice(insertAt, 0, item);
+        const alreadyAhead = app.deck.slice(app.examIdx + 1).some(x => x.id === item.id);
+        if (!alreadyAhead) {
+          const insertAt = Math.min(app.deck.length, app.examIdx + 4);
+          app.deck.splice(insertAt, 0, item);
+        }
         showToast('Вернётся через пару карточек');
       } else if (rating === 'hard') {
         app.status[item.id] = 'review';
@@ -1524,12 +1573,23 @@
         app.status[item.id] = 'mastered';
         app.streak++;
         app.sessionWrongIds = app.sessionWrongIds.filter(id => id !== item.id);
+        // Remove any postponed duplicate copies of this mastered item ahead in the deck
+        for (let i = app.deck.length - 1; i > app.examIdx; i--) {
+          if (app.deck[i].id === item.id) app.deck.splice(i, 1);
+        }
       }
       updateExamErrorsButton();
       saveState();
       updateStats();
       app.examIdx++;
       if (app.examIdx >= app.deck.length) {
+        // Deduplicate deck on round wrap
+        const seen = new Set();
+        app.deck = app.deck.filter(x => {
+          if (seen.has(x.id)) return false;
+          seen.add(x.id);
+          return true;
+        });
         showToast(app.sessionWrongIds.length
           ? `Круг завершён! Ошибок: ${app.sessionWrongIds.length} (можно отработать кнопкой «Ошибки»).`
           : 'Круг завершён! Начинаем заново.');
@@ -1648,6 +1708,7 @@
       }
       app.builderBank = shuffleArray(bank);
       app.builderSelected = [];
+      app.builderChecked = false;
       renderBuilderTiles();
 
       if (app.practiceMode === 'tiles') {
@@ -1694,7 +1755,7 @@
         title.textContent = '✅ Точно в цель!';
         title.className = 'font-bold text-sm text-emerald-900';
         app.status[item.id] = 'mastered';
-        app.streak++;
+        if (!app.builderChecked) app.streak++;
       } else {
         fb.className = 'mt-5 p-4 rounded-xl border border-rose-200 bg-rose-50 fade-in';
         title.textContent = '❌ Есть неточность — сравни с эталоном:';
@@ -1702,6 +1763,7 @@
         app.status[item.id] = 'review';
         app.streak = 0;
       }
+      app.builderChecked = true;
       saveState();
       updateStats();
 
@@ -1771,7 +1833,7 @@
                 const peeked = !!app.gaudRevealedLines[key];
                 const hideLa = app.gaudMode === 'train-la' && !peeked;
                 const hideRu = app.gaudMode === 'hide-ru' && !peeked;
-                const displayLa = app.gaudShowStress ? line.docxStressed : line.latin;
+                const displayLa = app.gaudShowStress ? (line.stressedSlide || line.docxStressed) : line.latin;
                 const bisText = line.bisSlide ? ' (bis)' : (line.bisDocx ? ' (bis в разборе)' : '');
 
                 return `
@@ -1788,8 +1850,8 @@
                               ${escapeHtml(displayLa)}${bisText ? `<span class="text-xs font-sans font-semibold text-[#8B2635]">${escapeHtml(bisText)}</span>` : ''}
                             </div>
                             <div class="text-xs sm:text-sm text-[#5F6878] mt-0.5">[${formatTranscription(line.tr)}]</div>
-                            ${(app.gaudShowStress && line.latin !== line.docxStressed && st.stanza === 3 && line.lineNo === 2) ? `<div class="text-[11px] text-[#5F6878] mt-0.5">На слайде: <span class="font-latin">${escapeHtml(line.latin)}</span></div>` : ''}
-                            ${(app.gaudShowStress && line.latin !== line.docxStressed && st.stanza === 4 && line.lineNo === 4) ? `<div class="text-[11px] text-[#5F6878] mt-0.5">На слайде (верно со мн. ч.): <span class="font-latin">${escapeHtml(line.latin)}</span></div>` : ''}
+                            ${(line.stressedSlide && st.stanza === 3 && line.lineNo === 2) ? `<div class="text-[11px] text-[#5F6878] mt-0.5">В разборе (DOCX): <span class="font-latin">${escapeHtml(line.docxStressed)}</span>${line.docxTr ? ` [${formatTranscription(line.docxTr)}]` : ''}</div>` : ''}
+                            ${(line.stressedSlide && st.stanza === 4 && line.lineNo === 4) ? `<div class="text-[11px] text-[#5F6878] mt-0.5">В разборе (DOCX) опечатка ед. ч.: <span class="font-latin">${escapeHtml(line.docxStressed)}</span></div>` : ''}
                           </div>
                         `}
 
@@ -1828,9 +1890,9 @@
     // --- TAB 5: PHONETICS ---
     const PHONETICS_RULES = [
       { title: 'Буква C — [ц] или [к]', desc: 'Перед e, i, y и дифтонгами ae, oe читается как [ц]. В остальных случаях — как [к].', exampleIds: [8, 31, 69] },
-      { title: 'Сочетание ti + гласная → [ци]', desc: 'Слог ti перед любой гласной читается как [ци]. Исключение: после s, t, x и под ударением — [ти].', exampleIds: [1, 20, 179] },
+      { title: 'Сочетание ti + гласная → [ци]', desc: 'Слог ti перед любой гласной читается как [ци]. Исключение: после s, t, x и под ударением — [ти].', exampleIds: [1, 48, 179] },
       { title: 'Дифтонги ae, oe → [э] и au → [ау]', desc: 'Двугласные ae и oe сливаются в [э] (кроме раздельного oë — poë́tica). Дифтонг au произносится в один слог [ау].', exampleIds: [4, 16, 104] },
-      { title: 'Буква S между гласными → [з]', desc: 'Между двумя гласными буква s озвончается в [з]. В начале слова, перед согласной и при ss — глухо [с].', exampleIds: [27, 171, 188] },
+      { title: 'Буква S между гласными → [з]', desc: 'Между двумя гласными буква s озвончается в [з]. В начале слова, перед согласной и при ss — глухо [с].', exampleIds: [27, 131, 171] },
       { title: 'Диграфы ch, ph, th, rh и буква H', desc: 'ch → [х], ph → [ф], th → [т], rh → [р]. Отдельная h даёт придыхательный звук (между мягким [г] и [х]).', exampleIds: [10, 47, 58, 81] },
       { title: 'Сочетания qu → [кв], ngu → [нгв], su → [св]', desc: 'Перед гласной u после q, ng (а в слове consuetudo и после s) читается как согласный [в].', exampleIds: [14, 103, 37] },
       { title: 'Мягкое L и энклитика -que', desc: 'Латинское l мягкое перед согласными и в конце слова ([ль]). Энклитика -que перетягивает ударение на предыдущий слог.', exampleIds: [7, 45, 197] },
@@ -1870,7 +1932,12 @@
     // --- Scroll & Visibility Persistence ---
     function captureLearnPosition() {
       if (app.tab !== 'learn') return;
-      app.scrollY = Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0));
+      const y = Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0));
+      app.scrollY = y;
+      if (y <= 40) {
+        app.lastLearnId = null;
+        return;
+      }
       const header = document.querySelector('header');
       const offset = header ? header.getBoundingClientRect().bottom + 12 : 120;
       const cards = document.querySelectorAll('#learn-container article[data-item-id]');
@@ -1882,20 +1949,33 @@
           break;
         }
       }
-      if (anchorId) app.lastLearnId = anchorId;
+      app.lastLearnId = anchorId;
     }
 
-    function restoreLearnPosition() {
-      if (app.tab !== 'learn') return;
+    function restoreLearnPosition(onDone) {
+      if (app.tab !== 'learn') {
+        if (typeof onDone === 'function') onDone();
+        return;
+      }
       const targetY = app.scrollY || 0;
       const anchorId = app.lastLearnId;
       requestAnimationFrame(() => {
-        if (targetY > 0) {
-          window.scrollTo(0, targetY);
+        if (targetY <= 40) {
+          window.scrollTo(0, 0);
         } else if (anchorId) {
           const el = document.querySelector(`#learn-container article[data-item-id="${anchorId}"]`);
-          if (el) el.scrollIntoView({ block: 'start' });
+          if (el) {
+            const header = document.querySelector('header');
+            const headerH = header ? header.getBoundingClientRect().height : 130;
+            const top = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - headerH - 10));
+            window.scrollTo(0, top);
+          } else {
+            window.scrollTo(0, targetY);
+          }
+        } else {
+          window.scrollTo(0, targetY);
         }
+        if (typeof onDone === 'function') onDone();
       });
     }
 
@@ -1925,8 +2005,12 @@
       }
       rebuildDeck({ preservePosition: true });
       if (!options.skipSave) saveState();
-      if (tab === 'learn' && prevTab !== 'learn' && !options.skipScrollTop) {
-        restoreLearnPosition();
+      if (!options.skipScrollTop) {
+        if (tab === 'learn' && prevTab !== 'learn') {
+          restoreLearnPosition();
+        } else if (tab !== 'learn' && prevTab !== tab) {
+          window.scrollTo(0, 0);
+        }
       }
     }
 
@@ -2106,7 +2190,7 @@
     document.getElementById('opt-prompt-mode').addEventListener('change', e => {
       app.promptMode = e.target.value;
       saveState();
-      renderExam();
+      if (app.deck[app.examIdx]) updateExamPromptText(app.deck[app.examIdx]);
     });
     document.getElementById('opt-timer').addEventListener('change', e => {
       app.timerSec = Number(e.target.value) || 0;
@@ -2150,7 +2234,7 @@
       if (app.starred[item.id]) delete app.starred[item.id];
       else app.starred[item.id] = true;
       saveState();
-      renderExam();
+      updateExamStarButton(item.id);
     });
     document.getElementById('exam-reset-filter').addEventListener('click', () => applyRange('all', true));
 
@@ -2164,17 +2248,15 @@
     document.getElementById('card-dir-laru').addEventListener('click', () => {
       app.cardDir = 'laru'; app.cardFlipped = false; syncControlsFromState(); saveState(); renderFlashcard();
     });
-    document.getElementById('fc-surface').addEventListener('click', () => {
+    function flipFlashcard() {
       app.cardFlipped = !app.cardFlipped;
       renderFlashcard();
       if (app.autoSpeak && app.cardDir === 'rula' && app.cardFlipped && app.deck[app.cardIdx]) {
         speakLatin(app.deck[app.cardIdx], false);
       }
-    });
-    document.getElementById('fc-flip-btn').addEventListener('click', () => {
-      app.cardFlipped = !app.cardFlipped;
-      renderFlashcard();
-    });
+    }
+    document.getElementById('fc-surface').addEventListener('click', flipFlashcard);
+    document.getElementById('fc-flip-btn').addEventListener('click', flipFlashcard);
     document.getElementById('fc-prev').addEventListener('click', () => { app.cardIdx--; app.cardFlipped = false; renderFlashcard(); saveState(); });
     document.getElementById('fc-next').addEventListener('click', () => { app.cardIdx++; app.cardFlipped = false; renderFlashcard(); saveState(); });
     document.getElementById('fc-speak-la').addEventListener('click', () => { if (app.deck[app.cardIdx]) speakLatin(app.deck[app.cardIdx], false); });
@@ -2230,7 +2312,8 @@
     document.getElementById('b-check-tiles').addEventListener('click', () => {
       const item = app.deck[app.builderIdx];
       if (!item) return;
-      const userStr = app.builderSelected.map(t => t.text).join(' ');
+      const userStr = app.builderSelected.map(t => t.text).join(' ').trim();
+      if (!userStr) { showToast('Выберите хотя бы одно слово'); return; }
       const ok = LatinState.normalizeLatin(userStr) === LatinState.normalizeLatin(item.plain);
       showBuilderFeedback(ok, userStr, item);
       if (ok && app.autoSpeak) speakLatin(item, false);
@@ -2238,7 +2321,8 @@
     function checkTypedAnswer() {
       const item = app.deck[app.builderIdx];
       if (!item) return;
-      const userStr = document.getElementById('b-input').value;
+      const userStr = document.getElementById('b-input').value.trim();
+      if (!userStr) { showToast('Введите латинскую фразу'); return; }
       const ok = LatinState.normalizeLatin(userStr) === LatinState.normalizeLatin(item.plain);
       showBuilderFeedback(ok, userStr, item);
       if (ok && app.autoSpeak) speakLatin(item, false);
@@ -2299,7 +2383,8 @@
       if (spSt) {
         const st = GAUDEAMUS.find(x => x.stanza === Number(spSt.dataset.gaudSpeakStanza));
         if (!st) return;
-        const seq = st.lines.map(l => LatinSpeech.resolveLatinSpeech(l.plain, l.tr, app.laVoiceMode, app.voices));
+        const voices = ensureVoicesLoaded();
+        const seq = st.lines.map(l => LatinSpeech.resolveLatinSpeech(l.plain, l.tr, app.laVoiceMode, voices));
         speechCtrl.speakSequence(seq, app.ttsRate || 0.9, `Gaudeamus, куплет ${st.stanza}`);
         return;
       }
@@ -2309,7 +2394,8 @@
         const st = GAUDEAMUS.find(x => x.stanza === sN);
         const ln = st && st.lines.find(x => x.lineNo === lN);
         if (ln) {
-          const spec = LatinSpeech.resolveLatinSpeech(ln.plain, ln.tr, app.laVoiceMode, app.voices);
+          const voices = ensureVoicesLoaded();
+          const spec = LatinSpeech.resolveLatinSpeech(ln.plain, ln.tr, app.laVoiceMode, voices);
           speechCtrl.speakSingle(spec, app.ttsRate || 0.9, `Gaudeamus ${sN}.${lN}`);
         }
         return;
@@ -2320,7 +2406,8 @@
         const st = GAUDEAMUS.find(x => x.stanza === sN);
         const ln = st && st.lines.find(x => x.lineNo === lN);
         if (ln) {
-          const spec = LatinSpeech.resolveRussianSpeech(ln.ru, '', app.voices);
+          const voices = ensureVoicesLoaded();
+          const spec = LatinSpeech.resolveRussianSpeech(ln.ru, '', voices);
           speechCtrl.speakSingle(spec, app.ttsRate || 0.9, `Gaudeamus ${sN}.${lN} (RU)`);
         }
       }
@@ -2366,6 +2453,8 @@
       app.starred = {};
       app.streak = 0;
       app.gaudStanzaStatus = {};
+      app.sessionWrongIds = [];
+      updateExamErrorsButton();
       saveState();
       updateStats();
       rebuildDeck();
@@ -2391,6 +2480,7 @@
 
     // Keyboard shortcuts (desktop)
     document.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
       if (!modal.classList.contains('hidden')) { if (e.key === 'Escape') closeSettings(); return; }
       if (!fbModal.classList.contains('hidden')) { if (e.key === 'Escape') fbModal.classList.add('hidden'); return; }
@@ -2403,7 +2493,7 @@
         else if (app.examRevealed && e.key === '2') rateExam('hard');
         else if (app.examRevealed && e.key === '3') rateExam('good');
       } else if (app.tab === 'practice' && app.practiceMode === 'cards' && app.deck.length) {
-        if (e.code === 'Space') { e.preventDefault(); app.cardFlipped = !app.cardFlipped; renderFlashcard(); }
+        if (e.code === 'Space') { e.preventDefault(); flipFlashcard(); }
         else if (e.key === 'ArrowRight') { app.cardIdx++; app.cardFlipped = false; renderFlashcard(); saveState(); }
         else if (e.key === 'ArrowLeft') { app.cardIdx--; app.cardFlipped = false; renderFlashcard(); saveState(); }
       }
@@ -2426,12 +2516,14 @@
     }
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
+        stopExamTimer();
         flushBeforeLeave();
       } else if (document.visibilityState === 'visible') {
         syncControlsFromState();
       }
     });
     window.addEventListener('pagehide', () => {
+      stopExamTimer();
       flushBeforeLeave();
       stopSpeech();
     });
@@ -2439,7 +2531,6 @@
     window.addEventListener('pageshow', e => {
       if (e.persisted) {
         syncControlsFromState();
-        renderCurrentTab();
       }
     });
 
@@ -2447,8 +2538,9 @@
     syncControlsFromState();
     updateStats();
     switchTab(app.tab, { skipSave: true, skipScrollTop: true });
-    restoreLearnPosition();
-    app.isInitializing = false;
+    restoreLearnPosition(() => {
+      app.isInitializing = false;
+    });
     if (stateLoad.migratedFrom) {
       showToast('Прогресс 1-го семестра перенесён');
     }

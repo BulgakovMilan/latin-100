@@ -326,7 +326,9 @@
         "bisSlide": true,
         "bisDocx": true,
         "ru": "скоро она кончится.",
-        "tr": "брЕ́ве финиЕ́тур;"
+        "tr": "брЕ́ве финиЕ́тур;",
+        "stressedSlide": "Bréve finiḗtur;",
+        "docxTr": "брЕ́ви финиЕ́тур."
       },
       {
         "lineNo": 3,
@@ -493,7 +495,8 @@
         "bisSlide": false,
         "bisDocx": false,
         "ru": "да здравствуют все его члены,",
-        "tr": "вИ́вант мЕ́мбра квЭ́либет!"
+        "tr": "вИ́вант мЕ́мбра квЭ́либет!",
+        "stressedSlide": "Vívant mémbra quaélibet!"
       },
       {
         "lineNo": 5,
@@ -617,7 +620,7 @@
         "lineNo": 5,
         "latin": "Bonae, laboriosae!",
         "plain": "Bonae, laboriosae!",
-        "docxStressed": "Bonae, láboriósae!",
+        "docxStressed": "Bónae, láboriósae!",
         "bisSlide": false,
         "bisDocx": false,
         "ru": "добрые, трудолюбивые!",
@@ -739,7 +742,7 @@
         "lineNo": 4,
         "latin": "Maecenatum caritas,",
         "plain": "Maecenatum caritas,",
-        "docxStressed": "Maécenátum caritas,",
+        "docxStressed": "Maécenátum cáritas,",
         "bisSlide": false,
         "bisDocx": false,
         "ru": "Милость меценатов,",
@@ -865,7 +868,7 @@
         "lineNo": 2,
         "latin": "Pereant dolores",
         "plain": "Pereant dolores",
-        "docxStressed": "Péreánt dolores!",
+        "docxStressed": "Péreánt dolóres!",
         "bisSlide": true,
         "bisDocx": false,
         "ru": "Да исчезнут скорби,",
@@ -885,7 +888,7 @@
         "lineNo": 4,
         "latin": "Quivis antiburschius",
         "plain": "Quivis antiburschius",
-        "docxStressed": "Quivis ántibúrschius",
+        "docxStressed": "Quívis ántibúrschius",
         "bisSlide": false,
         "bisDocx": false,
         "ru": "Любой противник студентов",
@@ -957,7 +960,8 @@
           "и"
         ]
       ]
-    }
+    },
+    "variantNote": "Слово antiburschius восходит к нем. Bursche («студент»): по правилам медицинской латыни sch читается [сх], в студенческой традиции часто [ш] («антибуршиус»)."
   }
 ];
 }));

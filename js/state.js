@@ -21,10 +21,12 @@
   const VALID_PRACTICE_MODES = new Set(['cards', 'tiles', 'type']);
   const VALID_CARD_DIRS = new Set(['rula', 'laru']);
   const VALID_GAUD_MODES = new Set(['read', 'hide-ru', 'train-la']);
+  const SEM1_BLOCKS = new Set(['1-20', '21-40', '41-60', '61-80', '81-100']);
+  const SEM2_BLOCKS = new Set(['101-120', '121-140', '141-160', '161-180', '181-200', '201-215']);
   const VALID_RANGES = new Set([
     'all',
-    '1-20', '21-40', '41-60', '61-80', '81-100',
-    '101-120', '121-140', '141-160', '161-180', '181-200', '201-215',
+    ...SEM1_BLOCKS,
+    ...SEM2_BLOCKS,
     'extra-216', 'unmastered', 'review', 'starred'
   ]);
 
@@ -82,8 +84,21 @@
       },
       removeItem(key) {
         map.delete(key);
+      },
+      clear() {
+        map.clear();
       }
     };
+  }
+
+  // Shared in-memory fallback so saveState() -> loadState() works within a session when localStorage is blocked
+  const SHARED_MEMORY_STORAGE = createMemoryStorage();
+  let cachedLocalStorageChecked = false;
+  let cachedLocalStorageOk = false;
+
+  function resetStorageProbeCache() {
+    cachedLocalStorageChecked = false;
+    cachedLocalStorageOk = false;
   }
 
   function resolveStorage(explicitStorage) {
@@ -92,14 +107,23 @@
     }
     try {
       if (typeof window === 'undefined' || !window.localStorage) {
-        return { storage: createMemoryStorage(), persistent: false };
+        return { storage: SHARED_MEMORY_STORAGE, persistent: false };
       }
-      const probe = '__latin_probe__';
-      window.localStorage.setItem(probe, '1');
-      window.localStorage.removeItem(probe);
-      return { storage: window.localStorage, persistent: true };
+      if (!cachedLocalStorageChecked) {
+        const probe = '__latin_probe__';
+        window.localStorage.setItem(probe, '1');
+        window.localStorage.removeItem(probe);
+        cachedLocalStorageChecked = true;
+        cachedLocalStorageOk = true;
+      }
+      if (cachedLocalStorageOk) {
+        return { storage: window.localStorage, persistent: true };
+      }
+      return { storage: SHARED_MEMORY_STORAGE, persistent: false };
     } catch (e) {
-      return { storage: createMemoryStorage(), persistent: false };
+      cachedLocalStorageChecked = true;
+      cachedLocalStorageOk = false;
+      return { storage: SHARED_MEMORY_STORAGE, persistent: false };
     }
   }
 
@@ -144,6 +168,12 @@
     const timerCandidate = Number(raw.timerSec);
     const rateCandidate = Number(raw.ttsRate);
     const stanzaCandidate = Number(raw.gaudActiveStanza);
+    const semester = VALID_SEMESTERS.has(raw.semester) ? raw.semester : (isV1Migration ? 'sem1' : def.semester);
+    let range = VALID_RANGES.has(raw.range) ? raw.range : def.range;
+    // Prevent impossible semester + block combinations (e.g. sem1 + 101-120)
+    if (semester === 'sem1' && SEM2_BLOCKS.has(range)) range = 'all';
+    if (semester === 'sem2' && SEM1_BLOCKS.has(range)) range = 'all';
+
     return {
       version: SCHEMA_VERSION,
       status: sanitizeStatusMap(raw.status),
@@ -155,8 +185,8 @@
       showStress: typeof raw.showStress === 'boolean' ? raw.showStress : def.showStress,
       theme: VALID_THEMES.has(raw.theme) ? raw.theme : def.theme,
       tab: VALID_TABS.has(raw.tab) ? raw.tab : def.tab,
-      semester: VALID_SEMESTERS.has(raw.semester) ? raw.semester : (isV1Migration ? 'sem1' : def.semester),
-      range: VALID_RANGES.has(raw.range) ? raw.range : def.range,
+      semester,
+      range,
       includeExtra216: typeof raw.includeExtra216 === 'boolean' ? raw.includeExtra216 : def.includeExtra216,
       shuffle: typeof raw.shuffle === 'boolean' ? raw.shuffle : def.shuffle,
       promptMode: VALID_PROMPT_MODES.has(raw.promptMode) ? raw.promptMode : def.promptMode,
@@ -199,7 +229,9 @@
   }
 
   function loadState(explicitStorage) {
-    const { storage, persistent } = resolveStorage(explicitStorage);
+    const resolved = resolveStorage(explicitStorage);
+    const storage = resolved.storage;
+    let persistent = resolved.persistent;
     let migratedFrom = null;
     let recoveredFromCorruption = false;
 
@@ -228,7 +260,12 @@
           try {
             storage.setItem(STORAGE_KEY, JSON.stringify(migrated));
           } catch (e) {
-            // Keep running even if storage write fails
+            persistent = false;
+            if (!explicitStorage) {
+              cachedLocalStorageChecked = true;
+              cachedLocalStorageOk = false;
+              SHARED_MEMORY_STORAGE.setItem(STORAGE_KEY, JSON.stringify(migrated));
+            }
           }
           return {
             state: migrated,
@@ -265,10 +302,16 @@
   function saveState(appState, explicitStorage) {
     const { storage, persistent } = resolveStorage(explicitStorage);
     const payload = pickPersistableState(appState);
+    const serialized = JSON.stringify(payload);
     try {
-      storage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      storage.setItem(STORAGE_KEY, serialized);
       return { ok: true, persistent, state: payload };
     } catch (e) {
+      if (!explicitStorage) {
+        cachedLocalStorageChecked = true;
+        cachedLocalStorageOk = false;
+        SHARED_MEMORY_STORAGE.setItem(STORAGE_KEY, serialized);
+      }
       return { ok: false, persistent: false, error: e && e.name ? e.name : 'StorageError', state: payload };
     }
   }
@@ -383,8 +426,10 @@
     STORAGE_KEY,
     LEGACY_STORAGE_KEY,
     SCHEMA_VERSION,
+    SHARED_MEMORY_STORAGE,
     createDefaultState,
     createMemoryStorage,
+    resetStorageProbeCache,
     resolveStorage,
     sanitizeState,
     loadState,

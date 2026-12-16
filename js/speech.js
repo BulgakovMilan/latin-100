@@ -97,16 +97,18 @@
   function createController(deps) {
     const getApi = deps.getSpeechApi;
     const createUtterance = deps.createUtterance;
-    const getVoices = deps.getVoices;
+    const getVoices = deps.getVoices || function () { return []; };
     const onShowBar = deps.onShowBar || function () {};
     const onHideBar = deps.onHideBar || function () {};
     const onToast = deps.onToast || function () {};
 
     let sessionToken = 0;
     let lastArgs = null;
+    let isPaused = false;
 
     function stop() {
       sessionToken++;
+      isPaused = false;
       const api = getApi();
       if (api) {
         try { api.cancel(); } catch (e) {}
@@ -116,7 +118,7 @@
 
     function speakSingle(spec, rate, label) {
       const api = getApi();
-      if (!api) {
+      if (!api || typeof createUtterance !== 'function') {
         onToast('Озвучка недоступна — читайте по транскрипции');
         return false;
       }
@@ -126,6 +128,7 @@
         return false;
       }
       sessionToken++;
+      isPaused = false;
       const token = sessionToken;
       lastArgs = { type: 'single', spec, rate, label };
       try {
@@ -134,12 +137,13 @@
         u.lang = spec.lang;
         u.rate = rate;
         if (spec.voice) u.voice = spec.voice;
-        onShowBar(label || spec.text.slice(0, 42), false);
-        u.onend = () => { if (sessionToken === token) onHideBar(); };
-        u.onerror = () => { if (sessionToken === token) onHideBar(); };
+        u.onend = () => { if (sessionToken === token) { isPaused = false; onHideBar(); } };
+        u.onerror = () => { if (sessionToken === token) { isPaused = false; onHideBar(); } };
         api.speak(u);
+        onShowBar(label || spec.text.slice(0, 42), false);
         return true;
       } catch (e) {
+        isPaused = false;
         onHideBar();
         onToast('Не удалось воспроизвести звук');
         return false;
@@ -148,7 +152,7 @@
 
     function speakSequence(specs, rate, titlePrefix) {
       const api = getApi();
-      if (!api) {
+      if (!api || typeof createUtterance !== 'function') {
         onToast('Озвучка недоступна в этом браузере');
         return false;
       }
@@ -161,41 +165,61 @@
         return false;
       }
       sessionToken++;
+      isPaused = false;
       const token = sessionToken;
       lastArgs = { type: 'sequence', specs: valid, rate, titlePrefix };
       try { api.cancel(); } catch (e) {}
 
       let idx = 0;
+      let started = false;
       function next() {
         if (sessionToken !== token || idx >= valid.length) {
-          if (sessionToken === token) onHideBar();
-          return;
+          if (sessionToken === token) { isPaused = false; onHideBar(); }
+          return true;
         }
         const cur = valid[idx++];
-        const u = createUtterance(cur.text);
-        u.lang = cur.lang;
-        u.rate = rate;
-        if (cur.voice) u.voice = cur.voice;
-        onShowBar(`${titlePrefix}: строка ${idx}/${valid.length}`, false);
-        u.onend = () => { if (sessionToken === token) next(); };
-        u.onerror = () => { if (sessionToken === token) onHideBar(); };
-        api.speak(u);
+        try {
+          const u = createUtterance(cur.text);
+          u.lang = cur.lang;
+          u.rate = rate;
+          if (cur.voice) u.voice = cur.voice;
+          u.onend = () => { if (sessionToken === token) next(); };
+          u.onerror = () => { if (sessionToken === token) { isPaused = false; onHideBar(); } };
+          api.speak(u);
+          onShowBar(`${titlePrefix}: строка ${idx}/${valid.length}`, false);
+          return true;
+        } catch (e) {
+          if (sessionToken === token) {
+            isPaused = false;
+            onHideBar();
+            onToast('Не удалось воспроизвести звук');
+          }
+          return false;
+        }
       }
-      next();
-      return true;
+      started = next();
+      return started;
     }
 
     function togglePause() {
       const api = getApi();
       if (!api) return false;
-      if (api.paused) {
-        api.resume();
-        onShowBar(null, false);
-        return false;
+      const currentlyPaused = isPaused || !!api.paused;
+      try {
+        if (currentlyPaused) {
+          api.resume();
+          isPaused = false;
+          onShowBar(null, false);
+          return false;
+        }
+        api.pause();
+        isPaused = true;
+        onShowBar(null, true);
+        return true;
+      } catch (e) {
+        onToast('Пауза не поддерживается этим браузером');
+        return isPaused;
       }
-      api.pause();
-      onShowBar(null, true);
-      return true;
     }
 
     function repeatLast() {
@@ -210,6 +234,10 @@
       return sessionToken;
     }
 
+    function getAvailableVoices() {
+      return getVoices();
+    }
+
     return {
       stop,
       speakSingle,
@@ -217,7 +245,7 @@
       togglePause,
       repeatLast,
       getSessionToken,
-      getVoices
+      getAvailableVoices
     };
   }
 
